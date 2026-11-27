@@ -49,18 +49,28 @@ const historyStore = new HistoryStore(app.getPath('userData'))
 const previewDir = join(tmpdir(), `fileforge-previews-${process.pid}`)
 const sessionUndo: RunnerDeps['sessionUndo'] = new Map()
 
+/**
+ * scheme://host of a URL. URL.origin is "null" for custom schemes such as app://,
+ * so origins are compared on protocol + host instead.
+ */
+function originOf(url: string): string | null {
+  try {
+    const parsed = new URL(url)
+    return `${parsed.protocol}//${parsed.host}`
+  } catch {
+    return null
+  }
+}
+
 function rendererOrigin(): string {
-  return isDev ? new URL(process.env.ELECTRON_RENDERER_URL as string).origin : PROD_ORIGIN
+  return isDev ? (originOf(process.env.ELECTRON_RENDERER_URL as string) as string) : PROD_ORIGIN
 }
 
 function isTrustedSender(event: IpcMainInvokeEvent): boolean {
   const frame = event.senderFrame
   if (!frame || !mainWindow || event.sender !== mainWindow.webContents) return false
-  try {
-    return new URL(frame.url).origin === rendererOrigin()
-  } catch {
-    return false
-  }
+  if (frame !== mainWindow.webContents.mainFrame) return false
+  return originOf(frame.url) === rendererOrigin()
 }
 
 function sendToRenderer(channel: string, payload?: unknown): void {
@@ -136,7 +146,7 @@ async function createWindow(): Promise<void> {
   contents.setWindowOpenHandler(() => ({ action: 'deny' }))
   contents.on('will-navigate', (event, url) => {
     // The renderer is a single-page app: block every navigation (including dropped files).
-    if (new URL(url).origin !== rendererOrigin()) event.preventDefault()
+    if (originOf(url) !== rendererOrigin()) event.preventDefault()
   })
   contents.on('will-attach-webview', (event) => event.preventDefault())
 

@@ -38,6 +38,8 @@ export default defineConfig({
     plugins: [react(), tailwindcss()],
     build: {
       outDir: resolve(import.meta.dirname, 'out/renderer'),
+      minify: true,
+      sourcemap: false,
       rollupOptions: {
         input: { index: resolve(import.meta.dirname, 'src/index.html') }
       }

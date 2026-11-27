@@ -19,7 +19,7 @@ import type { AccessRegistry } from './security/accessRegistry'
 
 export const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  "script-src 'self'",
+  "script-src 'self' 'wasm-unsafe-eval'",
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${MEDIA_SCHEME}:`,
   `connect-src 'self' ${MEDIA_SCHEME}:`,
@@ -78,7 +78,8 @@ export function registerAppProtocol(rendererRoot: string): void {
 }
 
 const thumbnailCache = new Map<string, Buffer>()
-const MAX_THUMBNAILS = 300
+const MAX_THUMBNAIL_BYTES = 64 * 1024 * 1024
+let thumbnailBytes = 0
 
 export function registerMediaProtocol(registry: AccessRegistry, allowedOrigin: () => string): void {
   protocol.handle(MEDIA_SCHEME, async (request) => {
@@ -89,15 +90,18 @@ export function registerMediaProtocol(registry: AccessRegistry, allowedOrigin: (
       path = decodeMediaPath(url.pathname.replace(/^\/+/, ''))
       if (!registry.isReadable(path)) return new Response('Forbidden', { status: 403, headers: cors })
       if (url.host === 'thumb') {
-        const width = Math.min(512, Math.max(32, Number(url.searchParams.get('w')) || 160))
+        const width = Math.min(2048, Math.max(32, Number(url.searchParams.get('w')) || 160))
         const key = `${path.toLowerCase()}|${width}`
         let thumb = thumbnailCache.get(key)
         if (!thumb) {
           thumb = await renderThumbnail(path, width)
           thumbnailCache.set(key, thumb)
-          if (thumbnailCache.size > MAX_THUMBNAILS) {
-            const oldest = thumbnailCache.keys().next().value
-            if (oldest) thumbnailCache.delete(oldest)
+          thumbnailBytes += thumb.length
+          // Evict oldest entries (Map preserves insertion order) to bound memory use.
+          for (const [oldKey, oldValue] of thumbnailCache) {
+            if (thumbnailBytes <= MAX_THUMBNAIL_BYTES) break
+            thumbnailCache.delete(oldKey)
+            thumbnailBytes -= oldValue.length
           }
         }
         return new Response(new Uint8Array(thumb), { headers: { ...cors, 'Content-Type': 'image/webp', 'Cache-Control': 'no-store' } })
@@ -116,4 +120,5 @@ export function registerMediaProtocol(registry: AccessRegistry, allowedOrigin: (
 
 export function clearThumbnailCache(): void {
   thumbnailCache.clear()
+  thumbnailBytes = 0
 }

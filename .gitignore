@@ -6,3 +6,4 @@ release/
 .vite/
 tests/.tmp/
 coverage/
+src/public/pdfjs/

@@ -77,8 +77,9 @@ export class AccessRegistry {
   }
 
   /**
-   * Output folders: a granted folder (or inside one), or the folder that contains a
-   * granted file (so results can be saved next to their source).
+   * Output folders: a granted folder (or inside one), or the folder that directly
+   * contains a granted file or folder (so results can be saved next to their source).
+   * Services never overwrite existing files, so this only allows creating new ones.
    */
   async assertWritableDir(input: unknown): Promise<string> {
     const dir = normalizeUserPath(input)
@@ -88,7 +89,7 @@ export class AccessRegistry {
         return dir
       }
     }
-    for (const grant of this.files.values()) {
+    for (const grant of [...this.files.values(), ...this.dirs.values()]) {
       if (samePath(dirname(grant.path), dir)) return dir
     }
     throw new AccessDeniedError('FileForge has not been given access to this output folder. Choose it with the folder picker.')

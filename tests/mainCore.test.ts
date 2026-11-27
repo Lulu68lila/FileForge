@@ -73,6 +73,10 @@ describe('access registry', () => {
     await expect(registry.assertWritableDir(dir)).rejects.toThrow(/output folder/)
     await registry.grantDir(join(dir, 'out'))
     await expect(registry.assertWritableDir(join(dir, 'out', 'new', 'deeper'))).resolves.toBeTruthy()
+    // Next to a granted folder (e.g. "Photos.zip" beside "Photos"), but not above that.
+    await expect(registry.assertWritableDir(dir)).resolves.toBeTruthy()
+    await expect(registry.assertReadable(join(dir, 'sibling.txt'))).rejects.toThrow()
+    await expect(registry.assertWritableDir(join(dir, '..'))).rejects.toThrow()
   })
 
   it('refuses junctions that point outside a granted folder', async () => {
