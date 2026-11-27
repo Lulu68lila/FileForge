@@ -271,7 +271,7 @@ await step('image tools: preview, resize and compress to JPG', async () => {
   await page.getByText('400 × 300 px').waitFor({ timeout: 15000 })
   await page.waitForTimeout(800)
   await snap(page, 'image-tools')
-  await runJob(page, () => page.getByRole('button', { name: /Process 1 image/ }).click())
+  await runJob(page, () => page.getByRole('button', { name: /Save 1 edited image/ }).click())
   const meta = await sharp(join(fx, 'img', 'beta-edited.jpg')).metadata()
   assert.equal(meta.width, 400)
   await page.getByRole('radio', { name: 'Info' }).click()
@@ -358,6 +358,9 @@ await step('duplicate finder: scan, keep oldest, move copies to Recycle Bin', as
   await page.getByText('2 selected', { exact: false }).waitFor()
   await snap(page, 'duplicates')
   await page.getByRole('button', { name: 'Move to Recycle Bin' }).click()
+  // Destructive confirmations must start focused on Cancel (Enter must not confirm).
+  await page.getByRole('dialog').waitFor()
+  await page.waitForFunction(() => document.activeElement?.textContent?.trim() === 'Cancel')
   await runJob(page, () => page.getByRole('dialog').getByRole('button', { name: 'Move to Recycle Bin' }).click())
   await page.waitForFunction(() => !document.body.innerText.includes('3 copies'), null, { timeout: 20000 })
   const remaining = [...(await readdir(dupDir)), ...(await readdir(join(dupDir, 'copies')))].filter((n) => n.endsWith('.bin'))

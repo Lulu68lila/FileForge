@@ -90,6 +90,29 @@ export function CropEditor({
               boxShadow: '0 0 0 9999px rgb(0 0 0 / 0.55)'
             }}
             onPointerDown={begin('move')}
+            role="group"
+            tabIndex={0}
+            aria-label={`Crop area: ${Math.round(crop.width * 100)}% by ${Math.round(crop.height * 100)}% of the image. Arrow keys move it, Shift + arrow keys resize it.`}
+            onKeyDown={(e) => {
+              const step = 0.01
+              const dx = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0
+              const dy = e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0
+              if (!dx && !dy) return
+              e.preventDefault()
+              if (e.shiftKey) {
+                let width = clamp(crop.width + dx, MIN, 1 - crop.left)
+                let height = clamp(crop.height + dy, MIN, 1 - crop.top)
+                if (ratio) {
+                  const r = ratio / aspect
+                  if (dx) height = width / r
+                  else width = height * r
+                  if (crop.left + width > 1 || crop.top + height > 1) return
+                }
+                onChange({ ...crop, width, height })
+              } else {
+                onChange({ ...crop, left: clamp(crop.left + dx, 0, 1 - crop.width), top: clamp(crop.top + dy, 0, 1 - crop.height) })
+              }
+            }}
           >
             <div className="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3">
               {Array.from({ length: 9 }).map((_, i) => (

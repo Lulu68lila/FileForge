@@ -276,7 +276,7 @@ export default function ImagesPage() {
                     const files = s.files.filter((f) => f.path !== file.path)
                     s.set({ files, selected: s.selected === file.path ? (files[0]?.path ?? null) : s.selected })
                   }}
-                  className="absolute -top-1.5 -right-1.5 hidden h-5 w-5 items-center justify-center rounded-full border border-line-strong bg-raised text-muted group-hover:flex hover:text-fg"
+                  className="absolute -top-1.5 -right-1.5 hidden h-5 w-5 items-center justify-center rounded-full border border-line-strong bg-raised text-muted group-focus-within:flex group-hover:flex hover:text-fg"
                 >
                   <X size={11} />
                 </button>
@@ -426,7 +426,7 @@ export default function ImagesPage() {
                   Reset
                 </Button>
                 <Button variant="primary" size="lg" className="flex-1" disabled={running} onClick={() => void run()}>
-                  Process {s.files.length} image{s.files.length === 1 ? '' : 's'}
+                  Save {s.files.length} edited image{s.files.length === 1 ? '' : 's'}
                 </Button>
               </div>
               {summary && <p className="-mt-2 text-center text-[11px] text-subtle">{summary}</p>}

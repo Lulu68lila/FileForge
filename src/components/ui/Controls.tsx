@@ -290,6 +290,19 @@ export function Segmented<T extends string>({
       role="radiogroup"
       aria-label={ariaLabel}
       className={cn('no-drag inline-flex rounded-lg border border-line bg-sunken p-0.5', block && 'flex w-full', className)}
+      onKeyDown={(e) => {
+        // Standard radio-group keyboard model: arrows move and select.
+        const delta = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
+        if (!delta) return
+        e.preventDefault()
+        const enabled = options.filter((o) => !o.disabled)
+        const index = enabled.findIndex((o) => o.value === value)
+        const next = enabled[(index + delta + enabled.length) % enabled.length]
+        if (!next) return
+        onChange(next.value)
+        const buttons = (e.currentTarget as HTMLElement).querySelectorAll<HTMLButtonElement>('[role="radio"]')
+        buttons[options.indexOf(next)]?.focus()
+      }}
     >
       {options.map((option) => {
         const active = option.value === value
@@ -299,6 +312,7 @@ export function Segmented<T extends string>({
             type="button"
             role="radio"
             aria-checked={active}
+            tabIndex={active ? 0 : -1}
             disabled={option.disabled}
             onClick={() => onChange(option.value)}
             className={cn(

@@ -129,10 +129,11 @@ export function ConfirmHost() {
       description={request?.description}
       footer={
         <>
-          <Button variant="secondary" onClick={() => settle(false)}>
+          {/* Destructive confirmations start on Cancel so a stray Enter never confirms them. */}
+          <Button variant="secondary" data-autofocus={danger ? true : undefined} onClick={() => settle(false)}>
             {request?.cancelLabel ?? 'Cancel'}
           </Button>
-          <Button variant={danger ? 'danger' : 'primary'} data-autofocus onClick={() => settle(true)} className={cn(danger && 'min-w-24')}>
+          <Button variant={danger ? 'danger' : 'primary'} data-autofocus={danger ? undefined : true} onClick={() => settle(true)} className={cn(danger && 'min-w-24')}>
             {request?.confirmLabel ?? 'Continue'}
           </Button>
         </>

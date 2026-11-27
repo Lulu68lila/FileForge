@@ -255,8 +255,12 @@ export default function OrganizerPage() {
                         <IconButton icon={Trash} size="sm" tone="danger" label="Remove rule" onClick={() => setConfig({ customRules: s.config.customRules.filter((r) => r.id !== rule.id) })} />
                       </div>
                       <div className="grid grid-cols-2 gap-2">
-                        <TextInput value={rule.value} placeholder={rule.match === 'extension' ? 'pdf, docx' : 'invoice'} onChange={(e) => updateRule(rule.id, { value: e.target.value })} aria-label="Value to match" />
-                        <TextInput value={rule.folder} placeholder="Folder/Sub-folder" onChange={(e) => updateRule(rule.id, { folder: e.target.value })} aria-label="Destination folder" invalid={Boolean(problem)} />
+                        <Field label={rule.match === 'extension' ? 'Extensions' : 'Text'} hint={rule.match === 'extension' ? 'e.g. pdf, docx' : 'e.g. invoice'}>
+                          <TextInput value={rule.value} onChange={(e) => updateRule(rule.id, { value: e.target.value })} />
+                        </Field>
+                        <Field label="Move to folder" hint="e.g. Finance/Invoices">
+                          <TextInput value={rule.folder} onChange={(e) => updateRule(rule.id, { folder: e.target.value })} invalid={Boolean(problem)} />
+                        </Field>
                       </div>
                       {problem && <p className="text-[11px] text-danger">{problem}</p>}
                     </div>
@@ -273,7 +277,7 @@ export default function OrganizerPage() {
             <div className="flex items-center gap-3 border-b border-line px-4 py-3">
               <div className="min-w-0 flex-1">
                 <p className="text-[13px] font-semibold text-fg">Preview</p>
-                <p className="text-xs text-subtle">
+                <p className="text-xs text-subtle" aria-live="polite">
                   {plan
                     ? `${moving.length} file${moving.length === 1 ? '' : 's'} will move into ${new Set(moving.map((m) => m.targetFolder)).size} folder(s) · ${plan.untouched} stay where they are`
                     : 'Analyzing folder…'}

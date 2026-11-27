@@ -28,7 +28,7 @@ export function CardHeader({
       <div className="flex min-w-0 items-start gap-2.5">
         {Icon && <Icon size={16} strokeWidth={1.8} className="mt-0.5 shrink-0 text-muted" />}
         <div className="min-w-0">
-          <h3 className="text-[13px] font-semibold text-fg">{title}</h3>
+          <h2 className="text-[13px] font-semibold text-fg">{title}</h2>
           {description && <p className="mt-0.5 text-xs text-subtle">{description}</p>}
         </div>
       </div>

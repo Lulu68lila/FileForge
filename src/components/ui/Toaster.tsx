@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { CircleCheck, CircleExclamationPoint, Info, TriangleExclamationPoint, X } from 'lucide-react'
 import { cn } from '@/lib/cn'
@@ -13,10 +13,13 @@ const icons = {
 
 function ToastItem({ toast }: { toast: Toast }) {
   const dismiss = useToasts((s) => s.dismiss)
+  // Pause auto-dismiss while the pointer or keyboard focus is on the toast, so it can be read.
+  const [paused, setPaused] = useState(false)
   useEffect(() => {
+    if (paused) return
     const timer = window.setTimeout(() => dismiss(toast.id), toast.duration)
     return () => window.clearTimeout(timer)
-  }, [toast, dismiss])
+  }, [toast, dismiss, paused])
   const { icon: Icon, className } = icons[toast.tone]
   return (
     <motion.div
@@ -26,6 +29,10 @@ function ToastItem({ toast }: { toast: Toast }) {
       exit={{ opacity: 0, x: 24, transition: { duration: 0.15 } }}
       transition={{ duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
       role={toast.tone === 'error' ? 'alert' : 'status'}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
       className="pointer-events-auto flex w-[340px] items-start gap-3 rounded-xl border border-line-strong bg-raised p-3 pr-2 shadow-pop"
     >
       <Icon size={17} className={cn('mt-0.5 shrink-0', className)} />

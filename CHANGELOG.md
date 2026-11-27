@@ -4,6 +4,22 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] — 2026-11-27
+
+### Changed — usability and accessibility pass
+
+- Secondary text contrast raised to WCAG AA (≥ 4.5:1) in both themes.
+- Destructive confirmations (Recycle Bin, clear history, reset) now open focused on Cancel.
+- PDF page actions are reachable by keyboard; pages can be reordered with Move earlier/later
+  buttons as well as drag-and-drop; "Delete page" renamed "Remove from new PDF".
+- Arrow-key navigation in segmented controls; keyboard move/resize in the crop editor.
+- Toasts pause while hovered or focused; skip-to-content link; card headings form a proper outline.
+- Visible labels replace placeholder-only fields in organizer rules and renamer separators.
+- Live counts (renamer, organizer, history) are announced to screen readers.
+- History: "Clear search and filters" in the no-results state; truncation is stated.
+- Home leads with today's activity and recent results; stats show today's figures and issues.
+- "Process N images" renamed "Save N edited images".
+
 ## [1.0.0] — 2026-11-27
 
 First release.

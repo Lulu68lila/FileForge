@@ -35,7 +35,7 @@ function PageFallback() {
 function Content() {
   const location = useLocation()
   return (
-    <main className="relative min-h-0 flex-1 overflow-hidden rounded-tl-xl border-t border-l border-line bg-surface">
+    <main id="main-content" tabIndex={-1} className="relative min-h-0 flex-1 outline-none overflow-hidden rounded-tl-xl border-t border-l border-line bg-surface">
       <div id="content-scroll" className="h-full overflow-y-auto">
         <motion.div
           key={location.pathname}
@@ -84,6 +84,16 @@ function Shell() {
   return (
     <MotionConfig reducedMotion={reduceMotion ? 'always' : 'user'}>
       <div className="flex h-full flex-col bg-window">
+        <a
+          href="#main-content"
+          onClick={(e) => {
+            e.preventDefault()
+            document.getElementById('main-content')?.focus()
+          }}
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[300] focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-[13px] focus:font-medium focus:text-accent-fg"
+        >
+          Skip to main content
+        </a>
         <TopBar />
         <div className="flex min-h-0 flex-1">
           <Sidebar />

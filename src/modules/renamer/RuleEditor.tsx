@@ -112,9 +112,11 @@ export function RuleEditor({
                 <NumberInput value={rule.padding} min={0} max={12} onChange={(v) => set<'numbering'>({ padding: v ?? 0 })} />
               </Field>
             </div>
-            <div className="grid grid-cols-[1fr_80px] gap-2">
+            <div className="grid grid-cols-[1fr_80px] gap-x-2 gap-y-1">
+              <span className="text-xs font-medium text-muted">Position</span>
+              <span className="text-xs font-medium text-muted">Separator</span>
               <Segmented block size="sm" value={rule.position} onChange={(position) => set<'numbering'>({ position })} options={[{ value: 'prefix', label: 'Before' }, { value: 'suffix', label: 'After' }]} />
-              <TextInput value={rule.separator} onChange={(e) => set<'numbering'>({ separator: e.target.value })} aria-label="Separator" placeholder="sep." className="h-7" />
+              <TextInput value={rule.separator} onChange={(e) => set<'numbering'>({ separator: e.target.value })} aria-label="Separator" title="Separator" className="h-7" />
             </div>
           </>
         )}
@@ -144,9 +146,11 @@ export function RuleEditor({
                 ]}
               />
             </div>
-            <div className="grid grid-cols-[1fr_80px] gap-2">
+            <div className="grid grid-cols-[1fr_80px] gap-x-2 gap-y-1">
+              <span className="text-xs font-medium text-muted">Position</span>
+              <span className="text-xs font-medium text-muted">Separator</span>
               <Segmented block size="sm" value={rule.position} onChange={(position) => set<'date'>({ position })} options={[{ value: 'prefix', label: 'Before' }, { value: 'suffix', label: 'After' }]} />
-              <TextInput value={rule.separator} onChange={(e) => set<'date'>({ separator: e.target.value })} aria-label="Separator" placeholder="sep." className="h-7" />
+              <TextInput value={rule.separator} onChange={(e) => set<'date'>({ separator: e.target.value })} aria-label="Separator" title="Separator" className="h-7" />
             </div>
           </>
         )}

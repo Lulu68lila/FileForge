@@ -107,8 +107,8 @@ export default function HistoryPage() {
         <div className="w-48">
           <Select value={kind} onChange={setKind} options={KIND_GROUPS} ariaLabel="Filter by tool" />
         </div>
-        <span className="ml-auto text-xs text-subtle tabular">
-          {filtered.length.toLocaleString()} of {entries.length.toLocaleString()}
+        <span className="ml-auto text-xs text-subtle tabular" aria-live="polite">
+          {filtered.length > 500 ? `Showing 500 of ${filtered.length.toLocaleString()} matches` : `${filtered.length.toLocaleString()} of ${entries.length.toLocaleString()}`}
         </span>
       </div>
 
@@ -117,7 +117,21 @@ export default function HistoryPage() {
           <EmptyState
             icon={RotateCcwClock}
             title={entries.length === 0 ? 'No operations yet' : 'No matching operations'}
-            description={entries.length === 0 ? 'Everything you convert, compress, rename or organize is listed here.' : 'Try a different search or filter.'}
+            description={entries.length === 0 ? 'Everything you convert, compress, rename or organize is listed here.' : 'No operation matches the current search and filters.'}
+            action={
+              entries.length > 0 && (
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    setQuery('')
+                    setStatus('all')
+                    setKind('all')
+                  }}
+                >
+                  Clear search and filters
+                </Button>
+              )
+            }
           />
         ) : (
           <table className="w-full table-fixed text-[13px]">

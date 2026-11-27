@@ -41,14 +41,6 @@ const QUICK_ACTIONS: { label: string; hint: string; to: string; icon: LucideIcon
 
 const SAVING_KINDS = new Set(['image.process', 'convert.images', 'pdf.compress', 'duplicates.trash'])
 
-function greeting(): string {
-  const hour = new Date().getHours()
-  if (hour < 5) return 'Working late'
-  if (hour < 12) return 'Good morning'
-  if (hour < 18) return 'Good afternoon'
-  return 'Good evening'
-}
-
 function useStats(entries: HistoryEntry[]) {
   return useMemo(() => {
     const finished = entries.filter((e) => e.status !== 'running')
@@ -56,7 +48,11 @@ function useStats(entries: HistoryEntry[]) {
     const saved = finished.reduce((n, e) => (SAVING_KINDS.has(e.kind) ? n + Math.max(0, e.summary.bytesIn - e.summary.bytesOut) : n), 0)
     const ok = finished.filter((e) => e.status === 'success').length
     const today = finished.filter((e) => new Date(e.startedAt).toDateString() === new Date().toDateString()).length
-    return { operations: finished.length, files, saved, successRate: finished.length ? (ok / finished.length) * 100 : null, today }
+    const dayAgo = Date.now() - 86_400_000
+    const recentIssues = finished.filter((e) => e.startedAt > dayAgo && (e.status === 'failed' || e.status === 'partial')).length
+    const filesToday = finished.filter((e) => new Date(e.startedAt).toDateString() === new Date().toDateString()).reduce((n, e) => n + e.summary.succeeded, 0)
+    const issues = finished.length - ok
+    return { operations: finished.length, files, saved, successRate: finished.length ? (ok / finished.length) * 100 : null, today, recentIssues, filesToday, issues }
   }, [entries])
 }
 
@@ -111,14 +107,19 @@ export function HomePage() {
     <div className="flex flex-col gap-6">
       <section className="flex items-end justify-between gap-6">
         <div>
-          <h1 className="font-display text-[26px] font-semibold tracking-[-0.02em] text-fg">{greeting()}</h1>
-          <p className="mt-1 text-[13px] text-muted">
-            {stats.today > 0
-              ? `You've completed ${stats.today} operation${stats.today === 1 ? '' : 's'} today. Everything stays on this PC.`
-              : 'Pick a tool to get started. Everything runs locally on this PC.'}
+          <h1 className="font-display text-[22px] font-semibold tracking-[-0.01em] text-fg">Home</h1>
+          <p className="mt-1 text-[13px] text-muted" aria-live="polite">
+            {stats.today > 0 ? `${stats.today} operation${stats.today === 1 ? '' : 's'} today` : 'No operations yet today'}
+            {stats.recentIssues > 0 && (
+              <>
+                {' · '}
+                <Link to="/history" className="text-warning underline-offset-2 hover:underline">
+                  {stats.recentIssues} with errors in the last 24 hours
+                </Link>
+              </>
+            )}
           </p>
         </div>
-
       </section>
 
       <section aria-label="Quick actions" className="grid grid-cols-3 gap-2.5 xl:grid-cols-6">
@@ -141,87 +142,6 @@ export function HomePage() {
           )
         })}
       </section>
-
-      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <Card>
-          <CardHeader
-            title="Favorite tools"
-            description="Pinned for quick access"
-            icon={Star}
-            actions={
-              <Button size="sm" variant="ghost" onClick={() => setManaging(true)}>
-                Customize
-              </Button>
-            }
-          />
-          {favorites.length === 0 ? (
-            <EmptyState compact icon={Star} title="No favorites yet" description="Pin the tools you use most to keep them one click away." action={<Button size="sm" onClick={() => setManaging(true)}>Choose favorites</Button>} />
-          ) : (
-            <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-              {favorites.map((tool) => {
-                const Icon = tool.icon
-                return (
-                  <button
-                    key={tool.id}
-                    type="button"
-                    onClick={() => navigate(tool.path)}
-                    className="group flex items-start gap-3 rounded-lg border border-line bg-surface p-3 text-left transition-colors hover:border-line-strong hover:bg-hover"
-                  >
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-raised text-accent-text">
-                      <Icon size={16} strokeWidth={1.8} />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="flex items-center gap-1.5 text-[13px] font-medium text-fg">
-                        {t(tool.labelKey)}
-                        <ArrowRight size={13} className="text-subtle opacity-0 transition-opacity group-hover:opacity-100" />
-                      </p>
-                      <p className="mt-0.5 line-clamp-2 text-xs text-subtle">{t(tool.descriptionKey)}</p>
-                    </div>
-                  </button>
-                )
-              })}
-            </div>
-          )}
-        </Card>
-
-        <div className="flex flex-col gap-5">
-          <Card>
-            <CardHeader title="Your activity" description="From local history" icon={RotateCcwClock} />
-            <div className="grid grid-cols-2 gap-2">
-              <Stat label="Operations" value={stats.operations.toLocaleString()} />
-              <Stat label="Files processed" value={stats.files.toLocaleString()} />
-              <Stat label="Space saved" value={formatBytes(stats.saved)} />
-              <Stat label="Success rate" value={stats.successRate === null ? '—' : `${Math.round(stats.successRate)}%`} />
-            </div>
-          </Card>
-          <Card>
-            <CardHeader title="Storage" icon={HardDrive} />
-            {storage === null ? (
-              <p className="text-xs text-subtle">Reading drive information…</p>
-            ) : storage.length === 0 ? (
-              <p className="text-xs text-subtle">Drive information is not available on this system.</p>
-            ) : (
-              <div className="flex flex-col gap-3.5">
-                {storage.map((drive) => {
-                  const used = drive.total - drive.free
-                  const ratio = drive.total ? used / drive.total : 0
-                  return (
-                    <div key={drive.path}>
-                      <div className="mb-1.5 flex items-baseline justify-between text-xs">
-                        <span className="font-medium text-fg">{drive.label}</span>
-                        <span className="text-subtle tabular">
-                          {formatBytes(drive.free)} free of {formatBytes(drive.total)}
-                        </span>
-                      </div>
-                      <ProgressBar value={ratio} tone={ratio > 0.9 ? 'danger' : ratio > 0.75 ? 'warning' : 'accent'} />
-                    </div>
-                  )
-                })}
-              </div>
-            )}
-          </Card>
-        </div>
-      </div>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Card padded={false}>
@@ -279,6 +199,87 @@ export function HomePage() {
             </ul>
           )}
         </Card>
+      </div>
+
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <Card>
+          <CardHeader
+            title="Favorite tools"
+            description="Pinned for quick access"
+            icon={Star}
+            actions={
+              <Button size="sm" variant="ghost" onClick={() => setManaging(true)}>
+                Customize
+              </Button>
+            }
+          />
+          {favorites.length === 0 ? (
+            <EmptyState compact icon={Star} title="No favorites yet" description="Pin the tools you use most to keep them one click away." action={<Button size="sm" onClick={() => setManaging(true)}>Choose favorites</Button>} />
+          ) : (
+            <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+              {favorites.map((tool) => {
+                const Icon = tool.icon
+                return (
+                  <button
+                    key={tool.id}
+                    type="button"
+                    onClick={() => navigate(tool.path)}
+                    className="group flex items-start gap-3 rounded-lg border border-line bg-surface p-3 text-left transition-colors hover:border-line-strong hover:bg-hover"
+                  >
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-raised text-accent-text">
+                      <Icon size={16} strokeWidth={1.8} />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="flex items-center gap-1.5 text-[13px] font-medium text-fg">
+                        {t(tool.labelKey)}
+                        <ArrowRight size={13} className="text-subtle opacity-0 transition-opacity group-hover:opacity-100" />
+                      </p>
+                      <p className="mt-0.5 line-clamp-2 text-xs text-subtle">{t(tool.descriptionKey)}</p>
+                    </div>
+                  </button>
+                )
+              })}
+            </div>
+          )}
+        </Card>
+
+        <div className="flex flex-col gap-5">
+          <Card>
+            <CardHeader title="Your activity" description="From local history" icon={RotateCcwClock} />
+            <div className="grid grid-cols-2 gap-2">
+              <Stat label="Operations" value={stats.operations.toLocaleString()} hint={`${stats.today} today`} />
+              <Stat label="Files processed" value={stats.files.toLocaleString()} hint={`${stats.filesToday} today`} />
+              <Stat label="Space saved" value={formatBytes(stats.saved)} hint="Images, PDFs, duplicates" />
+              <Stat label="Success rate" value={stats.successRate === null ? '—' : `${Math.round(stats.successRate)}%`} hint={stats.issues ? `${stats.issues} with issues` : 'No failures'} />
+            </div>
+          </Card>
+          <Card>
+            <CardHeader title="Storage" icon={HardDrive} />
+            {storage === null ? (
+              <p className="text-xs text-subtle">Reading drive information…</p>
+            ) : storage.length === 0 ? (
+              <p className="text-xs text-subtle">Drive information is not available on this system.</p>
+            ) : (
+              <div className="flex flex-col gap-3.5">
+                {storage.map((drive) => {
+                  const used = drive.total - drive.free
+                  const ratio = drive.total ? used / drive.total : 0
+                  return (
+                    <div key={drive.path}>
+                      <div className="mb-1.5 flex items-baseline justify-between text-xs">
+                        <span className="font-medium text-fg">{drive.label}</span>
+                        <span className="text-subtle tabular">
+                          {formatBytes(drive.free)} free of {formatBytes(drive.total)}
+                        </span>
+                      </div>
+                      <ProgressBar value={ratio} tone={ratio > 0.9 ? 'danger' : ratio > 0.75 ? 'warning' : 'accent'} />
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </Card>
+        </div>
       </div>
 
       <Dialog open={managing} onClose={() => setManaging(false)} title="Favorite tools" description="Choose the tools pinned on the home screen." width={440} footer={<Button variant="primary" onClick={() => setManaging(false)}>Done</Button>}>

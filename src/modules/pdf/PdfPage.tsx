@@ -4,6 +4,8 @@ import { create } from 'zustand'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 import {
   ArrowDown,
+  ArrowLeft,
+  ArrowRight,
   ArrowUp,
   Combine,
   Eye,
@@ -246,6 +248,15 @@ function OrganizeTab() {
     pages.splice(fromIndex <= toIndex ? toIndex + 1 : toIndex, 0, item)
     s.set({ pages })
   }
+  /** Keyboard-accessible alternative to drag-and-drop. */
+  const moveBy = (key: string, delta: -1 | 1) => {
+    const pages = [...s.pages]
+    const index = pages.findIndex((p) => p.key === key)
+    const target = index + delta
+    if (target < 0 || target >= pages.length) return
+    ;[pages[index], pages[target]] = [pages[target], pages[index]]
+    s.set({ pages })
+  }
   const reset = () => info && s.set({ pages: Array.from({ length: info.pageCount }, (_, i) => ({ key: `p${i}`, index: i, rotation: 0 as Rotation })), selected: [] })
 
   const exportPages = async (mode: 'edit' | 'extract') => {
@@ -302,12 +313,12 @@ function OrganizeTab() {
                 icon={Trash}
                 size="sm"
                 tone="danger"
-                label="Delete selected pages"
+                label="Remove selected pages from the new PDF"
                 disabled={s.selected.length === 0 || s.selected.length === s.pages.length}
                 onClick={() => deletePages()}
               />
               <IconButton icon={Undo2} size="sm" label="Reset all changes" disabled={!changed} onClick={reset} />
-              <span className="ml-auto text-xs text-subtle">Drag to reorder · Shift-click to select a range · Double-click to preview</span>
+              <span className="ml-auto text-xs text-subtle">Drag or use the arrow buttons to reorder · Shift-click selects a range</span>
             </div>
             <div className="grid max-h-[560px] grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3 overflow-y-auto p-4">
               {s.pages.map((page, position) => {
@@ -349,11 +360,14 @@ function OrganizeTab() {
                     <div className="absolute top-2 left-2 z-10">
                       <Checkbox checked={isSelected} onChange={() => toggle(page.key, false)} ariaLabel={`Select page ${page.index + 1}`} />
                     </div>
-                    <div className="absolute top-1.5 right-1.5 z-10 hidden gap-0.5 rounded-md border border-line bg-raised p-0.5 shadow-card group-hover:flex">
+                    {/* Shown on hover and whenever keyboard focus is inside the card. */}
+                    <div className="absolute top-1.5 right-1.5 z-10 hidden gap-0.5 rounded-md border border-line bg-raised p-0.5 shadow-card group-focus-within:flex group-hover:flex">
+                      <IconButton icon={ArrowLeft} size="sm" label="Move earlier" disabled={position === 0} onClick={(e) => { e.stopPropagation(); moveBy(page.key, -1) }} />
+                      <IconButton icon={ArrowRight} size="sm" label="Move later" disabled={position === s.pages.length - 1} onClick={(e) => { e.stopPropagation(); moveBy(page.key, 1) }} />
                       <IconButton icon={RotateCcw} size="sm" label="Rotate left" onClick={(e) => { e.stopPropagation(); rotatePages(-90, page.key) }} />
                       <IconButton icon={RotateCw} size="sm" label="Rotate right" onClick={(e) => { e.stopPropagation(); rotatePages(90, page.key) }} />
                       <IconButton icon={Eye} size="sm" label="Preview" onClick={(e) => { e.stopPropagation(); setPreviewPage(page) }} />
-                      <IconButton icon={Trash} size="sm" tone="danger" label="Delete page" disabled={s.pages.length === 1} onClick={(e) => { e.stopPropagation(); deletePages(page.key) }} />
+                      <IconButton icon={Trash} size="sm" tone="danger" label="Remove from new PDF" disabled={s.pages.length === 1} onClick={(e) => { e.stopPropagation(); deletePages(page.key) }} />
                     </div>
                     <PdfThumbnail doc={doc} pageNumber={page.index + 1} width={124} height={160} rotation={page.rotation} />
                     <div className="flex items-center gap-1.5 text-xs">

@@ -229,7 +229,7 @@ export default function RenamerPage() {
 
         <div className="flex min-w-0 flex-col gap-4">
           <Card padded={false} className="overflow-hidden">
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line px-4 py-2.5 text-xs">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line px-4 py-2.5 text-xs" aria-live="polite">
               <span className="font-medium text-fg">{s.files.length.toLocaleString()} files</span>
               <span className="text-accent-text">{preview.changed.toLocaleString()} to rename</span>
               <span className="text-subtle">{(preview.items.length - preview.changed - preview.conflicts - preview.invalid).toLocaleString()} unchanged</span>
