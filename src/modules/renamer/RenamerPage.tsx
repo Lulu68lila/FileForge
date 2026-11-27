@@ -248,7 +248,7 @@ export default function RenamerPage() {
               </div>
             )}
             {rows.length === 0 ? (
-              <EmptyState compact icon={TextCursorInput} title="No changes yet" description="Adjust the rules on the left; the new names appear here instantly." />
+              <EmptyState compact icon={TextCursorInput} title="No changes yet" description="Adjust the rules on the left; the new names appear here instantly" />
             ) : (
               <div className="max-h-[620px] overflow-y-auto">
                 <table className="w-full table-fixed text-[13px]">
@@ -296,7 +296,7 @@ export default function RenamerPage() {
         </div>
       </div>
 
-      <Dialog open={adding} onClose={() => setAdding(false)} title="Add a rule" description="Rules run in order; you can reorder them afterwards." width={520}>
+      <Dialog open={adding} onClose={() => setAdding(false)} title="Add a rule" description="Rules run in order; you can reorder them afterwards" width={520}>
         <div className="grid grid-cols-2 gap-2">
           {(Object.keys(RULE_LABELS) as RenameRule['type'][]).map((type) => (
             <button

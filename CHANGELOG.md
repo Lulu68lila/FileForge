@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [1.0.1] — 2026-11-27
 
+### Changed — visual polish (unslop)
+
+- Flat logo without gradient or shine; accent reserved for selection and the primary action.
+- No drop shadows on the dark theme; quieter status (dot + word), counts and badges.
+- Titles at weight 500, no negative tracking on small text, no trailing periods on captions.
+- Home: neutral quick actions with specific hints; recent outputs shown as preview tiles.
+- Signature transformation tag (`PNG → WEBP`, `12 MB → 3.1 MB`) in the converter, history and Home.
+- Named transitions only; progress bars animate with transform; one easing curve.
+
 ### Changed — usability and accessibility pass
 
 - Secondary text contrast raised to WCAG AA (≥ 4.5:1) in both themes.

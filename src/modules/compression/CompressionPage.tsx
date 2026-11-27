@@ -116,7 +116,7 @@ function CreateTab() {
           allowFolders
           compact={s.sources.length > 0}
           title={s.sources.length ? 'Add more files or folders' : 'Drop files and folders to compress'}
-          hint="Folders are added with everything inside them, keeping their structure."
+          hint="Folders are added with everything inside them, keeping their structure"
           onFiles={(files) => s.set({ sources: mergeEntries(s.sources, files) })}
         />
         {s.sources.length > 0 && (
@@ -219,7 +219,7 @@ function ExtractTab() {
       <div className="flex min-w-0 flex-col gap-4">
         <Card padded={false} className="overflow-hidden">
           <div className="flex items-center gap-3 border-b border-line px-4 py-3">
-            <FileArchive size={18} className="text-accent-text" />
+            <FileArchive size={18} className="text-muted" />
             <div className="min-w-0 flex-1">
               <p className="truncate text-[13px] font-medium text-fg">{s.archive.name}</p>
               <p className="truncate text-xs text-subtle">{s.archive.path}</p>
@@ -243,7 +243,7 @@ function ExtractTab() {
                 ].map(([label, value]) => (
                   <div key={label} className="px-4 py-3">
                     <p className="text-xs text-subtle">{label}</p>
-                    <p className="mt-0.5 font-display text-[17px] font-semibold text-fg tabular">{value}</p>
+                    <p className="mt-0.5 font-display text-[17px] font-medium text-fg tabular">{value}</p>
                   </div>
                 ))}
               </div>

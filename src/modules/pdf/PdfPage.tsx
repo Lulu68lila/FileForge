@@ -208,7 +208,7 @@ function OrganizeTab() {
         filter="pdf"
         multiple={false}
         title="Drop a PDF to view and rearrange its pages"
-        hint="Reorder by dragging, rotate, delete or extract pages — the original file is never modified."
+        hint="Reorder by dragging, rotate, delete or extract pages — the original file is never modified"
         className="py-20"
         onFiles={([file]) => s.set({ organizeFile: file, pages: [], selected: [], organizeJob: null })}
       />
@@ -373,7 +373,7 @@ function OrganizeTab() {
                     <div className="flex items-center gap-1.5 text-xs">
                       <span className="font-medium text-fg tabular">{position + 1}</span>
                       {page.index !== position && <span className="text-subtle tabular">(was {page.index + 1})</span>}
-                      {page.rotation !== 0 && <Badge tone="accent">{page.rotation}°</Badge>}
+                      {page.rotation !== 0 && <span className="font-mono text-[11px] text-muted">{page.rotation}°</span>}
                     </div>
                   </div>
                 )
@@ -463,7 +463,7 @@ function MergeTab() {
           expandFolders
           compact={s.mergeFiles.length > 0}
           title={s.mergeFiles.length ? 'Add more PDFs' : 'Drop the PDFs you want to combine'}
-          hint="Documents are merged in the order shown below."
+          hint="Documents are merged in the order shown below"
           onFiles={(files) => s.set({ mergeFiles: mergeEntries(s.mergeFiles, files) })}
         />
         {s.mergeFiles.length > 0 && (
@@ -560,7 +560,7 @@ function SplitTab() {
         filter="pdf"
         multiple={false}
         title="Drop a PDF to split"
-        hint="Split into single pages, fixed-size chunks or custom page ranges."
+        hint="Split into single pages, fixed-size chunks or custom page ranges"
         className="py-20"
         onFiles={([file]) => s.set({ splitFile: file, splitJob: null })}
       />
@@ -626,7 +626,7 @@ function SplitTab() {
             ]}
           />
           {s.splitMode === 'ranges' && (
-            <Field label="Page ranges" hint="Each comma-separated range becomes one file." error={plan.problem ?? undefined}>
+            <Field label="Page ranges" hint="Each comma-separated range becomes one file" error={plan.problem ?? undefined}>
               <TextInput value={s.splitRanges} placeholder="e.g. 1-3, 4-7, 8-" invalid={Boolean(plan.problem)} onChange={(e) => s.set({ splitRanges: e.target.value })} />
             </Field>
           )}
@@ -723,7 +723,7 @@ function InfoTab() {
 
   if (!s.infoFile) {
     return (
-      <DropZone accept={['pdf']} filter="pdf" multiple={false} title="Drop a PDF to inspect" hint="See page count, sizes, metadata and a preview." className="py-20" onFiles={([file]) => s.set({ infoFile: file })} />
+      <DropZone accept={['pdf']} filter="pdf" multiple={false} title="Drop a PDF to inspect" hint="See page count, sizes, metadata and a preview" className="py-20" onFiles={([file]) => s.set({ infoFile: file })} />
     )
   }
 

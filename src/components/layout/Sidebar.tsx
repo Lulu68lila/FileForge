@@ -23,14 +23,14 @@ function SidebarLink({ item, badge }: { item: NavItem; badge?: number }) {
         <>
           <span
             className={cn(
-              'absolute top-1/2 left-0 h-4 w-[3px] -translate-y-1/2 rounded-full bg-accent transition-all duration-150',
+              'absolute top-1/2 left-0 h-4 w-[3px] -translate-y-1/2 rounded-full bg-accent transition-[background-color,color,box-shadow,transform,opacity] duration-150',
               isActive ? 'opacity-100' : 'scale-y-0 opacity-0'
             )}
           />
-          <Icon size={16} strokeWidth={isActive ? 2 : 1.7} className={cn('shrink-0', isActive ? 'text-accent-text' : 'text-muted group-hover:text-fg')} />
+          <Icon size={16} strokeWidth={isActive ? 2 : 1.7} className={cn('shrink-0', isActive ? 'text-fg' : 'text-muted group-hover:text-fg')} />
           <span className="truncate">{t(item.labelKey)}</span>
           {badge ? (
-            <span className="ml-auto flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-semibold text-accent-fg tabular">
+            <span className="ml-auto font-mono text-xs text-muted tabular" aria-label={`${badge} running`}>
               {badge}
             </span>
           ) : null}
@@ -44,11 +44,11 @@ export function Sidebar() {
   const t = useT()
   const running = useJobs((s) => Object.values(s.jobs).filter((j) => j.status === 'running').length)
   return (
-    <nav aria-label="Main" className="flex w-[232px] shrink-0 flex-col bg-chrome px-3 pt-1 pb-3">
+    <nav aria-label="Main" className="flex w-60 shrink-0 flex-col bg-chrome px-3 pt-1 pb-3">
       <div className="flex flex-col gap-0.5">
         <SidebarLink item={HOME_ITEM} />
       </div>
-      <p className="mt-5 mb-1.5 px-2.5 text-[11px] font-medium text-subtle">{t('nav.section.tools')}</p>
+      <p className="mt-6 mb-2 px-2.5 text-xs text-subtle">{t('nav.section.tools')}</p>
       <div className="flex flex-col gap-0.5">
         {TOOLS.map((item) => (
           <SidebarLink key={item.id} item={item} />

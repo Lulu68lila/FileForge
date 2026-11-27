@@ -66,7 +66,7 @@ export function ShortcutsDialog() {
   const t = useT()
   const navShortcuts = ALL_NAV_ITEMS.filter((i) => i.shortcut).map((i) => ({ keys: ['Ctrl', i.shortcut as string], label: `Go to ${t(i.labelKey)}` }))
   return (
-    <Dialog open={open} onClose={() => setOpen(false)} title="Keyboard shortcuts" description="Work faster without leaving the keyboard." width={520}>
+    <Dialog open={open} onClose={() => setOpen(false)} title="Keyboard shortcuts" description="Work faster without leaving the keyboard" width={520}>
       <div className="grid grid-cols-1 gap-x-8 gap-y-0 sm:grid-cols-2">
         {[GLOBAL_SHORTCUTS, navShortcuts].map((list, i) => (
           <ul key={i} className="divide-y divide-line">

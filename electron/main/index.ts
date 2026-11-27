@@ -236,7 +236,7 @@ app.whenReady().then(async () => {
 
   hardenSession()
   if (!isDev) registerAppProtocol(join(__dirname, '../renderer'))
-  registerMediaProtocol(registry, rendererOrigin)
+  registerMediaProtocol(registry, rendererOrigin, (path) => historyStore.hasOutput(path))
   setSenderValidator(isTrustedSender)
 
   const jobs = new JobManager(

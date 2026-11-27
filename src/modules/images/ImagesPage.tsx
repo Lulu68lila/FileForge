@@ -175,7 +175,7 @@ export default function ImagesPage() {
           filter="images"
           expandFolders
           title="Drop images to compress, resize, crop or rotate"
-          hint="Settings apply to every image in the batch; the preview shows the selected one."
+          hint="Settings apply to every image in the batch; the preview shows the selected one"
           className="py-20"
           onFiles={(files) => s.set({ files: mergeEntries(s.files, files), selected: files[0]?.path ?? null })}
         />
@@ -315,7 +315,7 @@ export default function ImagesPage() {
                 />
               </Field>
               {LOSSY.has(format) && !(ops.lossless && format !== 'jpeg') && (
-                <Field label="Quality" aside={ops.quality} hint="80–85 is visually lossless for most photos.">
+                <Field label="Quality" aside={ops.quality} hint="80–85 is visually lossless for most photos">
                   <Slider min={1} max={100} value={ops.quality} onChange={(quality) => setOps({ quality })} ariaLabel="Quality" />
                 </Field>
               )}
@@ -490,7 +490,7 @@ function MetadataView({ meta }: { meta: ImageMetadata | null }) {
         {exif.length > 0 ? (
           <KeyValue rows={exif} />
         ) : (
-          <EmptyState compact icon={Info} title={meta.exif === null ? 'No EXIF data' : 'No common EXIF fields'} description="Camera, date and location details appear here when present." />
+          <EmptyState compact icon={Info} title={meta.exif === null ? 'No EXIF data' : 'No common EXIF fields'} description="Camera, date and location details appear here when present" />
         )}
       </div>
     </div>

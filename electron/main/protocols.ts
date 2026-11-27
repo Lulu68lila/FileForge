@@ -81,7 +81,11 @@ const thumbnailCache = new Map<string, Buffer>()
 const MAX_THUMBNAIL_BYTES = 64 * 1024 * 1024
 let thumbnailBytes = 0
 
-export function registerMediaProtocol(registry: AccessRegistry, allowedOrigin: () => string): void {
+/**
+ * @param thumbnailAllowed extra paths whose small preview (never the full file) may be
+ *   shown, i.e. outputs FileForge recorded in its own history in earlier sessions.
+ */
+export function registerMediaProtocol(registry: AccessRegistry, allowedOrigin: () => string, thumbnailAllowed: (path: string) => boolean = () => false): void {
   protocol.handle(MEDIA_SCHEME, async (request) => {
     const cors = { 'Access-Control-Allow-Origin': allowedOrigin(), 'X-Content-Type-Options': 'nosniff' }
     let path: string
@@ -92,7 +96,7 @@ export function registerMediaProtocol(registry: AccessRegistry, allowedOrigin: (
         // Full check including the real path, so links inside granted folders can't escape.
         path = await registry.assertReadable(path)
       } catch {
-        return new Response('Forbidden', { status: 403, headers: cors })
+        if (!(url.host === 'thumb' && thumbnailAllowed(path))) return new Response('Forbidden', { status: 403, headers: cors })
       }
       if (url.host === 'thumb') {
         const width = Math.min(2048, Math.max(32, Number(url.searchParams.get('w')) || 160))

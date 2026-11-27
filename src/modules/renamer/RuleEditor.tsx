@@ -37,7 +37,7 @@ export function RuleEditor({
   return (
     <div className={cn('rounded-lg border bg-surface transition-opacity', rule.enabled ? 'border-line' : 'border-line opacity-60')}>
       <div className="flex items-center gap-2 border-b border-line px-3 py-2">
-        <span className="flex h-5 w-5 items-center justify-center rounded bg-hover text-[11px] font-semibold text-muted tabular">{index + 1}</span>
+        <span className="flex h-5 w-5 items-center justify-center rounded bg-hover text-[11px] font-medium text-muted tabular">{index + 1}</span>
         <span className="flex-1 text-[13px] font-medium text-fg">{RULE_LABELS[rule.type].label}</span>
         <Switch checked={rule.enabled} onChange={(enabled) => set({ enabled })} />
         <div className="flex">

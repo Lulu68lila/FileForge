@@ -41,7 +41,7 @@ function Content() {
           key={location.pathname}
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
+          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
           className="mx-auto w-full max-w-[1280px] px-8 pt-7 pb-12"
         >
           <Suspense fallback={<PageFallback />}>

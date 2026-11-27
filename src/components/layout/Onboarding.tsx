@@ -41,7 +41,7 @@ export function Onboarding() {
         <div className="flex w-full items-center justify-between">
           <div className="flex gap-1.5" aria-label={`Step ${step + 1} of ${STEPS.length}`}>
             {STEPS.map((s, i) => (
-              <span key={s} className={cn('h-1.5 rounded-full transition-all', i === step ? 'w-5 bg-accent' : 'w-1.5 bg-line-strong')} />
+              <span key={s} className={cn('h-1.5 rounded-full transition-[background-color,color,box-shadow,transform,opacity]', i === step ? 'w-5 bg-accent' : 'w-1.5 bg-line-strong')} />
             ))}
           </div>
           <div className="flex gap-2">
@@ -75,7 +75,7 @@ export function Onboarding() {
                 const Icon = tool.icon
                 return (
                   <div key={tool.id} className="flex gap-3 rounded-lg border border-line bg-surface p-3">
-                    <Icon size={16} className="mt-0.5 shrink-0 text-accent-text" />
+                    <Icon size={16} className="mt-0.5 shrink-0 text-muted" />
                     <div>
                       <p className="text-[13px] font-medium text-fg">{t(tool.labelKey)}</p>
                       <p className="mt-0.5 text-xs leading-snug text-subtle">{t(tool.descriptionKey)}</p>

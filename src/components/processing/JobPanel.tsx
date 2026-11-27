@@ -149,7 +149,7 @@ function JobHeader({
       <Icon size={18} className={cn('mt-0.5 shrink-0', meta.tone, running && 'animate-spin')} />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
-          <p className="truncate text-[13px] font-semibold text-fg">{job.title}</p>
+          <p className="truncate text-[13px] font-medium text-fg">{job.title}</p>
           <span className={cn('text-xs', meta.tone)}>{meta.label}</span>
         </div>
         <p className="mt-0.5 truncate text-xs text-muted tabular">

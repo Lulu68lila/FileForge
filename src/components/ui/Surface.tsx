@@ -28,7 +28,7 @@ export function CardHeader({
       <div className="flex min-w-0 items-start gap-2.5">
         {Icon && <Icon size={16} strokeWidth={1.8} className="mt-0.5 shrink-0 text-muted" />}
         <div className="min-w-0">
-          <h2 className="text-[13px] font-semibold text-fg">{title}</h2>
+          <h2 className="text-[13px] font-medium text-fg">{title}</h2>
           {description && <p className="mt-0.5 text-xs text-subtle">{description}</p>}
         </div>
       </div>
@@ -51,11 +51,11 @@ export function PageHeader({
   return (
     <header className="mb-6 flex items-center justify-between gap-6">
       <div className="flex min-w-0 items-center gap-3.5">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-line bg-raised text-accent-text shadow-card">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-raised text-muted">
           <Icon size={19} strokeWidth={1.8} />
         </div>
         <div className="min-w-0">
-          <h1 className="font-display text-[20px] leading-tight font-semibold tracking-[-0.01em] text-fg">{title}</h1>
+          <h1 className="font-display text-[20px] leading-tight font-medium text-fg">{title}</h1>
           {description && <p className="mt-0.5 truncate text-[13px] text-muted">{description}</p>}
         </div>
       </div>
@@ -125,7 +125,10 @@ export function ProgressBar({ value, tone = 'accent', className }: { value: numb
       {value === null ? (
         <div className={cn('ff-indeterminate h-full w-2/5 rounded-full', color)} />
       ) : (
-        <div className={cn('h-full rounded-full transition-[width] duration-300 ease-out', color)} style={{ width: `${Math.max(2, value * 100)}%` }} />
+        <div
+          className={cn('h-full w-full origin-left rounded-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]', color)}
+          style={{ transform: `scaleX(${Math.max(0.02, value)})` }}
+        />
       )}
     </div>
   )

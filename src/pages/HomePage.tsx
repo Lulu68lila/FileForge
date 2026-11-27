@@ -29,14 +29,16 @@ import { Dialog } from '@/components/ui/Dialog'
 import { FileIcon } from '@/components/processing/FileList'
 import { revealSafe } from '@/components/processing/JobPanel'
 import { StatusBadge } from '@/components/ui/StatusBadge'
+import { TransformTag, transformOf } from '@/components/ui/TransformTag'
+import { isImageExtension } from '@shared/fileTypes'
 
 const QUICK_ACTIONS: { label: string; hint: string; to: string; icon: LucideIcon }[] = [
-  { label: 'Convert images', hint: 'PNG, JPG, WebP, TIFF…', to: '/converter', icon: SlidersHorizontal },
-  { label: 'Merge PDFs', hint: 'Combine documents', to: '/pdf?tab=merge', icon: Combine },
-  { label: 'Compress images', hint: 'Smaller, same look', to: '/images', icon: ImageDown },
-  { label: 'Create a ZIP', hint: 'Files and folders', to: '/compression', icon: FileArchive },
-  { label: 'Rename files', hint: 'Rules + live preview', to: '/renamer', icon: TextCursorInput },
-  { label: 'Find duplicates', hint: 'Reclaim space', to: '/duplicates', icon: Copy }
+  { label: 'Convert images', hint: 'PNG, JPG, WebP, AVIF, TIFF', to: '/converter', icon: SlidersHorizontal },
+  { label: 'Merge PDFs', hint: 'In the order you choose', to: '/pdf?tab=merge', icon: Combine },
+  { label: 'Compress images', hint: 'Preview before saving', to: '/images', icon: ImageDown },
+  { label: 'Create a ZIP', hint: 'From files and folders', to: '/compression', icon: FileArchive },
+  { label: 'Rename files', hint: 'Rules, preview, undo', to: '/renamer', icon: TextCursorInput },
+  { label: 'Find duplicates', hint: 'Exact SHA-256 matches', to: '/duplicates', icon: Copy }
 ]
 
 const SAVING_KINDS = new Set(['image.process', 'convert.images', 'pdf.compress', 'duplicates.trash'])
@@ -60,7 +62,7 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
   return (
     <div className="rounded-lg border border-line bg-surface px-3 py-2.5">
       <p className="text-xs text-subtle">{label}</p>
-      <p className="mt-0.5 font-display text-[19px] font-semibold tracking-[-0.01em] text-fg tabular">{value}</p>
+      <p className="mt-0.5 font-display text-[19px] font-medium text-fg tabular">{value}</p>
       {hint && <p className="text-[11px] text-subtle">{hint}</p>}
     </div>
   )
@@ -83,13 +85,13 @@ export function HomePage() {
   const favorites = TOOLS.filter((tool) => settings?.favorites.includes(tool.id))
   const recentFiles = useMemo(() => {
     const seen = new Set<string>()
-    const out: { path: string; at: number }[] = []
+    const out: { path: string; at: number; entry: HistoryEntry }[] = []
     for (const e of entries) {
       if (e.kind === 'duplicates.trash' || e.kind.startsWith('rename') || e.kind.startsWith('organize') || e.kind === 'history.undo') continue
       for (const p of e.outputs) {
         if (!seen.has(p.toLowerCase())) {
           seen.add(p.toLowerCase())
-          out.push({ path: p, at: e.startedAt })
+          out.push({ path: p, at: e.startedAt, entry: e })
         }
         if (out.length >= 6) return out
       }
@@ -107,7 +109,7 @@ export function HomePage() {
     <div className="flex flex-col gap-6">
       <section className="flex items-end justify-between gap-6">
         <div>
-          <h1 className="font-display text-[22px] font-semibold tracking-[-0.01em] text-fg">Home</h1>
+          <h1 className="font-display text-[22px] font-medium text-fg">Home</h1>
           <p className="mt-1 text-[13px] text-muted" aria-live="polite">
             {stats.today > 0 ? `${stats.today} operation${stats.today === 1 ? '' : 's'} today` : 'No operations yet today'}
             {stats.recentIssues > 0 && (
@@ -129,11 +131,9 @@ export function HomePage() {
             <Link
               key={action.label}
               to={action.to}
-              className="group flex flex-col gap-3 rounded-xl border border-line bg-raised p-3.5 shadow-card transition-[border-color,background-color] duration-100 hover:border-line-strong hover:bg-raised-2"
+              className="group flex flex-col gap-3 rounded-xl border border-line bg-raised p-4 transition-colors duration-150 hover:border-line-strong hover:bg-raised-2"
             >
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-soft text-accent-text">
-                <Icon size={16} strokeWidth={1.9} />
-              </div>
+              <Icon size={18} strokeWidth={1.5} className="text-muted transition-colors group-hover:text-fg" />
               <div>
                 <p className="text-[13px] font-medium text-fg">{action.label}</p>
                 <p className="mt-0.5 text-xs text-subtle">{action.hint}</p>
@@ -159,7 +159,7 @@ export function HomePage() {
             />
           </div>
           {entries.length === 0 ? (
-            <EmptyState compact icon={RotateCcwClock} title="Nothing here yet" description="Operations you run will appear here." className="pb-6" />
+            <EmptyState compact icon={RotateCcwClock} title="Nothing here yet" description="Operations you run will appear here" className="pb-6" />
           ) : (
             <ul className="divide-y divide-line border-t border-line">
               {entries.slice(0, 6).map((entry) => {
@@ -184,18 +184,29 @@ export function HomePage() {
             <CardHeader title="Recently processed files" icon={FileArchive} />
           </div>
           {recentFiles.length === 0 ? (
-            <EmptyState compact icon={FileArchive} title="No output files yet" description="Files FileForge creates will be listed here." className="pb-6" />
+            <EmptyState compact icon={FileArchive} title="No output files yet" description="Files FileForge creates appear here with a preview" className="pb-6" />
           ) : (
-            <ul className="divide-y divide-line border-t border-line">
-              {recentFiles.map((file) => (
-                <li key={file.path}>
-                  <button type="button" onClick={() => void revealSafe(file.path)} className="flex w-full items-center gap-3 px-4 py-2 text-left hover:bg-hover" title={file.path}>
-                    <FileIcon entry={{ path: file.path, ext: extensionOf(basename(file.path)), isDirectory: false }} size={26} thumbnail={false} />
-                    <span className="min-w-0 flex-1 truncate text-[13px] text-fg">{basename(file.path)}</span>
-                    <span className="shrink-0 text-xs text-subtle">{formatRelative(file.at)}</span>
-                  </button>
-                </li>
-              ))}
+            <ul className="grid grid-cols-3 gap-3 p-4 pt-1">
+              {recentFiles.map((file) => {
+                const ext = extensionOf(basename(file.path))
+                const transform = transformOf(file.entry, file.path)
+                return (
+                  <li key={file.path}>
+                    <button
+                      type="button"
+                      onClick={() => void revealSafe(file.path)}
+                      title={`${file.path} — ${formatRelative(file.at)}`}
+                      className="group flex w-full flex-col overflow-hidden rounded-lg border border-line bg-surface text-left transition-colors hover:border-line-strong"
+                    >
+                      <OutputPreview path={file.path} ext={ext} />
+                      <span className="flex flex-col gap-1 px-2.5 py-2">
+                        <span className="truncate text-xs text-fg">{basename(file.path)}</span>
+                        {transform ? <TransformTag from={transform.from} to={transform.to} /> : <span className="font-mono text-[11px] text-subtle">{ext.toUpperCase() || 'Folder'}</span>}
+                      </span>
+                    </button>
+                  </li>
+                )
+              })}
             </ul>
           )}
         </Card>
@@ -214,7 +225,7 @@ export function HomePage() {
             }
           />
           {favorites.length === 0 ? (
-            <EmptyState compact icon={Star} title="No favorites yet" description="Pin the tools you use most to keep them one click away." action={<Button size="sm" onClick={() => setManaging(true)}>Choose favorites</Button>} />
+            <EmptyState compact icon={Star} title="No favorites yet" description="Pin the tools you use most to keep them one click away" action={<Button size="sm" onClick={() => setManaging(true)}>Choose favorites</Button>} />
           ) : (
             <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
               {favorites.map((tool) => {
@@ -226,7 +237,7 @@ export function HomePage() {
                     onClick={() => navigate(tool.path)}
                     className="group flex items-start gap-3 rounded-lg border border-line bg-surface p-3 text-left transition-colors hover:border-line-strong hover:bg-hover"
                   >
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-raised text-accent-text">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-raised text-muted">
                       <Icon size={16} strokeWidth={1.8} />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -282,7 +293,7 @@ export function HomePage() {
         </div>
       </div>
 
-      <Dialog open={managing} onClose={() => setManaging(false)} title="Favorite tools" description="Choose the tools pinned on the home screen." width={440} footer={<Button variant="primary" onClick={() => setManaging(false)}>Done</Button>}>
+      <Dialog open={managing} onClose={() => setManaging(false)} title="Favorite tools" description="Choose the tools pinned on the home screen" width={440} footer={<Button variant="primary" onClick={() => setManaging(false)}>Done</Button>}>
         <ul className="flex flex-col gap-1">
           {TOOLS.map((tool) => {
             const Icon = tool.icon
@@ -300,5 +311,22 @@ export function HomePage() {
         </ul>
       </Dialog>
     </div>
+  )
+}
+
+/** Real preview of an output: the image itself, or a quiet document/folder glyph. */
+function OutputPreview({ path, ext }: { path: string; ext: string }) {
+  const [failed, setFailed] = useState(false)
+  if (isImageExtension(ext) && !failed) {
+    return (
+      <span className="checkerboard block h-24 w-full overflow-hidden">
+        <img src={api.files.mediaUrl(path, 320)} alt="" loading="lazy" onError={() => setFailed(true)} className="h-full w-full object-cover" />
+      </span>
+    )
+  }
+  return (
+    <span className="flex h-24 w-full items-center justify-center bg-sunken">
+      <FileIcon entry={{ path, ext, isDirectory: !ext }} size={36} thumbnail={false} />
+    </span>
   )
 }

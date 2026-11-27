@@ -12,8 +12,9 @@ import { useJobs, waitForJob } from '@/stores/jobs'
 import { confirm } from '@/stores/confirm'
 import { toast } from '@/stores/toasts'
 import { useSettings } from '@/stores/settings'
-import { Badge, Card, EmptyState, KeyValue, PageHeader } from '@/components/ui/Surface'
+import { Card, EmptyState, KeyValue, PageHeader } from '@/components/ui/Surface'
 import { StatusBadge } from '@/components/ui/StatusBadge'
+import { TransformTag, transformOf } from '@/components/ui/TransformTag'
 import { Button } from '@/components/ui/Button'
 import { Segmented, Select, TextInput } from '@/components/ui/Controls'
 import { Dialog } from '@/components/ui/Dialog'
@@ -153,7 +154,11 @@ export default function HistoryPage() {
                       <div className="flex min-w-0 items-center gap-2.5">
                         <Icon size={15} className="shrink-0 text-muted" />
                         <span className="truncate text-fg">{entry.title}</span>
-                        {entry.undo && !entry.undo.undone && <Badge tone="accent">Undo available</Badge>}
+                        {(() => {
+                          const t = transformOf(entry)
+                          return t ? <TransformTag from={t.from} to={t.to} /> : null
+                        })()}
+                        {entry.undo && !entry.undo.undone && <span className="shrink-0 text-xs text-subtle">Undo available</span>}
                       </div>
                     </td>
                     <td className="px-3 py-2.5">

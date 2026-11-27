@@ -276,7 +276,7 @@ export default function OrganizerPage() {
           <Card padded={false} className="overflow-hidden">
             <div className="flex items-center gap-3 border-b border-line px-4 py-3">
               <div className="min-w-0 flex-1">
-                <p className="text-[13px] font-semibold text-fg">Preview</p>
+                <p className="text-[13px] font-medium text-fg">Preview</p>
                 <p className="text-xs text-subtle" aria-live="polite">
                   {plan
                     ? `${moving.length} file${moving.length === 1 ? '' : 's'} will move into ${new Set(moving.map((m) => m.targetFolder)).size} folder(s) · ${plan.untouched} stay where they are`
@@ -288,7 +288,7 @@ export default function OrganizerPage() {
             {error ? (
               <EmptyState icon={FolderTree} title="Could not analyze this folder" description={error} />
             ) : plan && plan.moves.length === 0 ? (
-              <EmptyState icon={FolderTree} title="Nothing to organize" description="There are no files at the top level of this folder that match the current rules." />
+              <EmptyState icon={FolderTree} title="Nothing to organize" description="There are no files at the top level of this folder that match the current rules" />
             ) : plan ? (
               <div className="flex max-h-[640px] flex-col gap-2 overflow-y-auto p-3">
                 {plan.folders.map((folder) => (

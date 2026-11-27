@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { create } from 'zustand'
-import { ArrowLeftRight, ArrowRight } from 'lucide-react'
+import { ArrowLeftRight } from 'lucide-react'
 import type { FileEntry } from '@shared/types'
 import type { ImageFormat } from '@shared/schemas'
 import { IMAGE_INPUT_EXTENSIONS } from '@shared/fileTypes'
@@ -8,7 +8,8 @@ import { cn } from '@/lib/cn'
 import { useT } from '@/i18n'
 import { useJobs, useJob } from '@/stores/jobs'
 import { useSettings } from '@/stores/settings'
-import { Badge, Card, CardHeader, PageHeader } from '@/components/ui/Surface'
+import { Card, CardHeader, PageHeader } from '@/components/ui/Surface'
+import { TransformTag } from '@/components/ui/TransformTag'
 import { Button } from '@/components/ui/Button'
 import { Field, NumberInput, Segmented, Slider, Switch, TextInput } from '@/components/ui/Controls'
 import { DropZone } from '@/components/processing/DropZone'
@@ -112,11 +113,7 @@ export default function ConverterPage() {
               onClear={() => s.set({ files: [] })}
               onRemove={(entry) => s.set({ files: s.files.filter((f) => f.path !== entry.path) })}
               renderExtra={(entry) => (
-                <span className="hidden shrink-0 items-center gap-1.5 text-[11px] text-subtle sm:flex">
-                  <Badge>{sourceLabel(entry.ext)}</Badge>
-                  <ArrowRight size={11} />
-                  <Badge tone="accent">{targetLabel}</Badge>
-                </span>
+                <TransformTag from={sourceLabel(entry.ext)} to={targetLabel} className="hidden sm:inline-flex" />
               )}
             />
           )}
@@ -141,7 +138,7 @@ export default function ConverterPage() {
                       active ? 'border-accent bg-accent-soft' : 'border-line bg-surface hover:border-line-strong hover:bg-hover'
                     )}
                   >
-                    <span className={cn('text-[13px] font-semibold', active ? 'text-accent-text' : 'text-fg')}>{target.label}</span>
+                    <span className={cn('text-[13px] font-medium', active ? 'text-accent-text' : 'text-fg')}>{target.label}</span>
                     <span className="mt-0.5 text-[11px] leading-tight text-subtle">{target.description}</span>
                   </button>
                 )

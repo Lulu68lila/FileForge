@@ -18,7 +18,7 @@ function Section({ icon: Icon, title, description, children }: { icon: LucideIco
       <div className="pt-1">
         <div className="flex items-center gap-2">
           <Icon size={15} className="text-muted" />
-          <h2 className="text-[13px] font-semibold text-fg">{title}</h2>
+          <h2 className="text-[13px] font-medium text-fg">{title}</h2>
         </div>
         {description && <p className="mt-1 text-xs leading-relaxed text-subtle">{description}</p>}
       </div>
@@ -91,7 +91,7 @@ export default function SettingsPage() {
               ]}
             />
           </Row>
-          <Row label="Reduce motion" description="Turn off animations and transitions.">
+          <Row label="Reduce motion" description="Turn off animations and transitions">
             <Switch checked={settings.reduceMotion} onChange={(reduceMotion) => void save({ reduceMotion })} />
           </Row>
         </Section>
@@ -104,7 +104,7 @@ export default function SettingsPage() {
           </Row>
         </Section>
 
-        <Section icon={FolderOpen} title="Files and folders" description="Where results go when you don't pick a folder for a specific task.">
+        <Section icon={FolderOpen} title="Files and folders" description="Where results go when you don't pick a folder for a specific task">
           <Row label="Default output folder" description={settings.defaultOutputDir ?? 'Results are saved next to the original files.'}>
             {settings.defaultOutputDir && (
               <Button variant="ghost" onClick={() => void save({ defaultOutputDir: null })}>
@@ -113,7 +113,7 @@ export default function SettingsPage() {
             )}
             <Button onClick={() => void chooseOutput()}>Choose…</Button>
           </Row>
-          <Row label="Remember last-used folders" description="File pickers open where you last were.">
+          <Row label="Remember last-used folders" description="File pickers open where you last were">
             <Switch checked={settings.rememberLastFolders} onChange={(rememberLastFolders) => void save({ rememberLastFolders })} />
           </Row>
         </Section>
@@ -130,16 +130,16 @@ export default function SettingsPage() {
               ]}
             />
           </Row>
-          <Row label="Default image quality" description="Used by the converter and image tools for lossy formats.">
+          <Row label="Default image quality" description="Used by the converter and image tools for lossy formats">
             <div className="flex w-56 items-center gap-3">
               <Slider min={1} max={100} value={settings.processing.defaultQuality} onChange={(defaultQuality) => void save({ processing: { defaultQuality } })} ariaLabel="Default image quality" />
               <span className="w-8 text-right text-xs text-muted tabular">{settings.processing.defaultQuality}</span>
             </div>
           </Row>
-          <Row label="Keep image metadata by default" description="EXIF data such as camera model, date and GPS location.">
+          <Row label="Keep image metadata by default" description="EXIF data such as camera model, date and GPS location">
             <Switch checked={settings.processing.keepMetadata} onChange={(keepMetadata) => void save({ processing: { keepMetadata } })} />
           </Row>
-          <Row label="Files processed in parallel" description="Higher is faster on powerful PCs but uses more memory.">
+          <Row label="Files processed in parallel" description="Higher is faster on powerful PCs but uses more memory">
             <div className="w-24">
               <NumberInput value={settings.processing.concurrency} min={1} max={8} onChange={(v) => v && void save({ processing: { concurrency: v } })} />
             </div>
@@ -150,16 +150,16 @@ export default function SettingsPage() {
         </Section>
 
         <Section icon={Bell} title="Notifications">
-          <Row label="In-app notifications" description="Small messages in the corner when tasks finish.">
+          <Row label="In-app notifications" description="Small messages in the corner when tasks finish">
             <Switch checked={settings.notifications.inApp} onChange={(inApp) => void save({ notifications: { inApp } })} />
           </Row>
-          <Row label="Windows notifications" description="Only when FileForge is in the background.">
+          <Row label="Windows notifications" description="Only when FileForge is in the background">
             <Switch checked={settings.notifications.system} onChange={(system) => void save({ notifications: { system } })} />
           </Row>
         </Section>
 
-        <Section icon={HistoryIcon} title="History" description="Stored only on this PC, in your user profile.">
-          <Row label="Keep a history of operations" description="Required to undo renames and organizations after restarting.">
+        <Section icon={HistoryIcon} title="History" description="Stored only on this PC, in your user profile">
+          <Row label="Keep a history of operations" description="Required to undo renames and organizations after restarting">
             <Switch checked={settings.history.enabled} onChange={(enabled) => void save({ history: { enabled } })} />
           </Row>
           <Row label="Maximum entries">

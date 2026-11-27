@@ -75,6 +75,12 @@ export class HistoryStore {
     return structuredClone(this.entries)
   }
 
+  /** True when `path` is an output FileForge itself recorded in history. */
+  hasOutput(path: string): boolean {
+    const key = path.toLowerCase()
+    return this.entries.some((e) => e.outputs.some((o) => o.toLowerCase() === key))
+  }
+
   get(id: string): HistoryEntry | undefined {
     return this.entries.find((e) => e.id === id)
   }

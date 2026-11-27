@@ -86,12 +86,12 @@ export function Dialog({
             initial={{ opacity: 0, scale: 0.97, y: 6 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.98, y: 4 }}
-            transition={{ duration: 0.16, ease: [0.2, 0.8, 0.2, 1] }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
           >
             <div className="flex items-start gap-3 px-5 pt-5 pb-3">
               {icon}
               <div className="min-w-0 flex-1">
-                <h2 id={titleId} className="font-display text-[16px] font-semibold text-fg">
+                <h2 id={titleId} className="font-display text-[16px] font-medium text-fg">
                   {title}
                 </h2>
                 {description && <div className="mt-1 text-[13px] text-muted">{description}</div>}

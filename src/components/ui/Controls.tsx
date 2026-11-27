@@ -156,7 +156,7 @@ export function Switch({
     >
       <span
         className={cn(
-          'absolute h-3 w-3 rounded-full transition-all duration-150',
+          'absolute h-3 w-3 rounded-full transition-[background-color,color,box-shadow,transform,opacity] duration-150',
           checked ? 'left-[19px] bg-accent-fg' : 'left-[3px] bg-muted'
         )}
       />
@@ -316,7 +316,7 @@ export function Segmented<T extends string>({
             disabled={option.disabled}
             onClick={() => onChange(option.value)}
             className={cn(
-              'inline-flex items-center justify-center gap-1.5 rounded-md font-medium whitespace-nowrap transition-all duration-100 disabled:opacity-40',
+              'inline-flex items-center justify-center gap-1.5 rounded-md font-medium whitespace-nowrap transition-[background-color,color,box-shadow,transform,opacity] duration-100 disabled:opacity-40',
               size === 'sm' ? 'h-6 px-2 text-xs' : 'h-7 px-3 text-[13px]',
               block && 'flex-1',
               active ? 'bg-raised text-fg shadow-[0_1px_2px_rgb(0_0_0/0.18)] ring-1 ring-line-strong' : 'text-muted hover:text-fg'

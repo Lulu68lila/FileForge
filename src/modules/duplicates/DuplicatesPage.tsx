@@ -219,7 +219,7 @@ export default function DuplicatesPage() {
       {s.selected.length > 0 && (
         <div className="sticky bottom-4 z-20 mt-4 flex items-center gap-4 rounded-xl border border-line-strong bg-raised px-4 py-3 shadow-pop">
           <span className="text-[13px] text-fg">
-            <span className="font-semibold tabular">{s.selected.length}</span> selected · <span className="tabular">{formatBytes(selectedBytes)}</span>
+            <span className="font-medium tabular">{s.selected.length}</span> selected · <span className="tabular">{formatBytes(selectedBytes)}</span>
           </span>
           {fullySelectedGroups.length > 0 && <span className="text-xs text-warning">Every copy is selected in {fullySelectedGroups.length} group(s)</span>}
           <div className="ml-auto flex gap-2">
@@ -262,14 +262,14 @@ function Results({
         ].map(([label, value]) => (
           <Card key={label} className="py-3">
             <p className="text-xs text-subtle">{label}</p>
-            <p className="mt-0.5 font-display text-[19px] font-semibold text-fg tabular">{value}</p>
+            <p className="mt-0.5 font-display text-[19px] font-medium text-fg tabular">{value}</p>
           </Card>
         ))}
       </div>
       {result.unreadable > 0 && <p className="text-xs text-warning">{result.unreadable} file(s) or folder(s) could not be read (permissions or in use) and were skipped.</p>}
       {result.groups.length === 0 ? (
         <Card>
-          <EmptyState icon={Copy} title="No duplicates found" description="Every file in the scanned folders is unique." />
+          <EmptyState icon={Copy} title="No duplicates found" description="Every file in the scanned folders is unique" />
         </Card>
       ) : (
         <>

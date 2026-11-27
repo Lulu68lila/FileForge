@@ -22,10 +22,10 @@ export function TopBar() {
   const CurrentIcon = current.icon
 
   return (
-    <header className="drag-region flex h-11 shrink-0 items-center bg-chrome pr-[146px]">
-      <div className="flex w-[232px] shrink-0 items-center gap-2.5 pl-4">
+    <header className="drag-region flex h-11 shrink-0 items-center bg-chrome pr-36">
+      <div className="flex w-60 shrink-0 items-center gap-2.5 pl-4">
         <img src="/logo.svg" alt="" width={20} height={20} draggable={false} />
-        <span className="font-display text-[13px] font-semibold tracking-[-0.01em] text-fg">FileForge</span>
+        <span className="font-display text-sm font-medium text-fg">FileForge</span>
       </div>
       <div className="flex min-w-0 items-center gap-1.5 text-[13px] text-muted" aria-label="Current module">
         <CurrentIcon size={14} strokeWidth={1.8} className="shrink-0 text-subtle" />

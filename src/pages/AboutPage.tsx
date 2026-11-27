@@ -24,13 +24,13 @@ export default function AboutPage() {
   const setShortcutsOpen = useUi((s) => s.setShortcutsOpen)
   return (
     <div>
-      <PageHeader icon={Info} title="About FileForge" description="Free, open-source and local-first file tools for Windows." />
+      <PageHeader icon={Info} title="About FileForge" description="Free, open-source and local-first file tools for Windows" />
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="flex flex-col gap-5">
           <Card className="flex items-center gap-5 p-6">
             <img src="/logo.svg" alt="" width={64} height={64} />
             <div className="min-w-0 flex-1">
-              <h2 className="font-display text-[22px] font-semibold tracking-[-0.01em] text-fg">FileForge</h2>
+              <h2 className="font-display text-[22px] font-medium text-fg">FileForge</h2>
               <p className="text-[13px] text-muted">Version {appInfo?.version ?? '—'} · MIT License</p>
               <p className="mt-2 text-[13px] text-muted">Convert, compress, merge, split, rename, de-duplicate and organize files — all in one app that never uploads anything.</p>
             </div>
