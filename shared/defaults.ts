@@ -3,7 +3,7 @@ import type { Settings } from './schemas'
 export const DEFAULT_SETTINGS: Settings = {
   version: 1,
   theme: 'dark',
-  windowMaterial: 'mica',
+  windowMaterial: 'solid',
   reduceMotion: false,
   language: 'en',
   defaultOutputDir: null,

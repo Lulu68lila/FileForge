@@ -83,6 +83,8 @@ export function CommandPalette() {
 
   const run = (command: Command | undefined) => {
     if (!command) return
+    // Release focus from the palette input so global shortcuts work immediately.
+    input.current?.blur()
     setOpen(false)
     command.run()
   }

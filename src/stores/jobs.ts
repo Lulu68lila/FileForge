@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import type { ItemResult, JobRequest, JobUpdate } from '@shared/types'
 import { api, errorMessage } from '@/lib/api'
+import { toolForJobKind } from '@/lib/tools'
 import { useSettings } from './settings'
 import { useToasts } from './toasts'
 
@@ -19,9 +20,18 @@ interface JobsState {
 
 const listeners = new Map<string, (job: JobState) => void>()
 
+/** True when the user is looking at the tool that ran the job (its result panel is visible). */
+function isOnJobPage(job: JobState): boolean {
+  if (job.kind === 'history.undo') return false
+  const route = window.location.hash.replace(/^#/, '').split('?')[0]
+  return route === toolForJobKind(job.kind).path
+}
+
 function notifyFinished(job: JobState): void {
   const settings = useSettings.getState().settings
   if (!settings?.notifications.inApp) return
+  // The tool's own result panel already shows successful results; avoid duplicate noise.
+  if ((job.status === 'success' || job.status === 'partial' || job.status === 'cancelled') && isOnJobPage(job)) return
   const succeeded = job.results.filter((r) => r.status === 'success').length
   const failed = job.results.filter((r) => r.status === 'failed').length
   const { push } = useToasts.getState()

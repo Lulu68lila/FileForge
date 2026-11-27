@@ -15,11 +15,6 @@ const GLOBAL_SHORTCUTS: { keys: string[]; label: string }[] = [
   { keys: ['Esc'], label: 'Close dialogs and menus' }
 ]
 
-function isTyping(target: EventTarget | null): boolean {
-  const el = target as HTMLElement | null
-  return Boolean(el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable))
-}
-
 /** Registers application-wide keyboard shortcuts. */
 export function useGlobalShortcuts(): void {
   const navigate = useNavigate()
@@ -51,7 +46,8 @@ export function useGlobalShortcuts(): void {
         void update({ theme: theme === 'dark' ? 'light' : theme === 'light' ? 'system' : 'dark' })
         return
       }
-      if (ctrl && !e.shiftKey && !e.altKey && /^[1-9]$/.test(e.key) && !isTyping(e.target)) {
+      // Ctrl+digit never types text, so it works even while an input has focus.
+      if (ctrl && !e.shiftKey && !e.altKey && /^[1-9]$/.test(e.key)) {
         const item = ALL_NAV_ITEMS.find((i) => i.shortcut === e.key)
         if (item) {
           e.preventDefault()

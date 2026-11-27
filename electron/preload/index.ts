@@ -9,9 +9,9 @@ import type { FileForgeApi, IpcResult, JobUpdate, Settings } from '@shared/types
 async function invoke<T>(channel: string, ...args: unknown[]): Promise<T> {
   const result = (await ipcRenderer.invoke(channel, ...args)) as IpcResult<T>
   if (result.ok) return result.value
-  const error = new Error(result.error.message)
-  ;(error as Error & { code?: string }).code = result.error.code
-  throw error
+  // contextBridge only carries an Error's message into the page, so the message is
+  // what the UI shows. (The structured code is used inside the main process.)
+  throw new Error(result.error.message)
 }
 
 function subscribe<T>(channel: string, listener: (payload: T) => void): () => void {

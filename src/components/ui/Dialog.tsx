@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { TriangleExclamationPoint, X } from 'lucide-react'
@@ -28,6 +28,7 @@ export function Dialog({
   icon?: ReactNode
 }) {
   const panel = useRef<HTMLDivElement>(null)
+  const titleId = useId()
   const previouslyFocused = useRef<HTMLElement | null>(null)
 
   useEffect(() => {
@@ -79,6 +80,7 @@ export function Dialog({
             ref={panel}
             role="dialog"
             aria-modal="true"
+            aria-labelledby={titleId}
             className="relative flex max-h-full w-full flex-col overflow-hidden rounded-2xl border border-line-strong bg-raised shadow-pop"
             style={{ maxWidth: width }}
             initial={{ opacity: 0, scale: 0.97, y: 6 }}
@@ -89,7 +91,9 @@ export function Dialog({
             <div className="flex items-start gap-3 px-5 pt-5 pb-3">
               {icon}
               <div className="min-w-0 flex-1">
-                <h2 className="font-display text-[16px] font-semibold text-fg">{title}</h2>
+                <h2 id={titleId} className="font-display text-[16px] font-semibold text-fg">
+                  {title}
+                </h2>
                 {description && <div className="mt-1 text-[13px] text-muted">{description}</div>}
               </div>
               <IconButton icon={X} label="Close" size="sm" onClick={onClose} className="-mt-1 -mr-1" />

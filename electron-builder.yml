@@ -1,0 +1,43 @@
+# electron-builder configuration — Windows installer (NSIS) and portable executable.
+appId: com.fileforge.app
+productName: FileForge
+copyright: Copyright © 2026 FileForge contributors
+directories:
+  output: release
+  buildResources: build
+files:
+  - out/**
+  - package.json
+  - '!**/*.map'
+# sharp ships a native addon (N-API, prebuilt for Windows x64) plus libvips DLLs that
+# must live outside the asar archive to be loadable.
+asarUnpack:
+  - '**/node_modules/sharp/**'
+  - '**/node_modules/@img/**'
+# Prebuilt N-API binaries work with Electron as-is; no native rebuild is required.
+npmRebuild: false
+win:
+  executableName: FileForge
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+  legalTrademarks: FileForge
+nsis:
+  artifactName: FileForge-Setup-${version}.${ext}
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: FileForge
+  uninstallDisplayName: FileForge ${version}
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  installerHeaderIcon: build/icon.ico
+  license: LICENSE
+  deleteAppDataOnUninstall: false
+portable:
+  artifactName: FileForge-${version}-Portable.${ext}
