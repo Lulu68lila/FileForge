@@ -88,7 +88,12 @@ export function registerMediaProtocol(registry: AccessRegistry, allowedOrigin: (
     try {
       const url = new URL(request.url)
       path = decodeMediaPath(url.pathname.replace(/^\/+/, ''))
-      if (!registry.isReadable(path)) return new Response('Forbidden', { status: 403, headers: cors })
+      try {
+        // Full check including the real path, so links inside granted folders can't escape.
+        path = await registry.assertReadable(path)
+      } catch {
+        return new Response('Forbidden', { status: 403, headers: cors })
+      }
       if (url.host === 'thumb') {
         const width = Math.min(2048, Math.max(32, Number(url.searchParams.get('w')) || 160))
         const key = `${path.toLowerCase()}|${width}`

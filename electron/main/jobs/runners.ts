@@ -356,22 +356,29 @@ export async function prepareJob(request: JobRequest, deps: RunnerDeps): Promise
 
     case 'zip.extract': {
       const archive = await registry.assertReadable(request.archive)
-      await authorizeOutputs(registry, request.outputDir, [archive])
       const outDir = request.outputDir ?? dirname(archive)
+      // Extracting writes nested paths. Without a fresh sub-folder that is only allowed
+      // inside a folder the user granted explicitly, never merely next to a granted file.
+      if (request.createSubfolder) await registry.assertWritableDir(outDir)
+      else await registry.assertWithinGrantedDir(outDir)
       return {
         kind: request.kind,
         title: `Extract ${basename(archive)}`,
         total: 1,
         runner: async (ctx) => {
+          const written: string[] = []
           const result = await extractZip(archive, {
             outputDir: outDir,
             createSubfolder: request.createSubfolder,
             policy,
             signal: ctx.signal,
-            onProgress: (p) => ctx.setProgress(p.fraction ?? null, p.message)
+            onProgress: (p) => ctx.setProgress(p.fraction ?? null, p.message),
+            onFile: (path) => written.push(path)
           })
           ctx.setOutputDir(result.destination)
-          await registry.grantDir(result.destination)
+          // Grant only what this job created: the new sub-folder, or the extracted files.
+          if (request.createSubfolder) await registry.grantDir(result.destination)
+          else for (const path of written) await registry.grantFile(path)
           ctx.addResult({
             input: archive,
             output: result.destination,

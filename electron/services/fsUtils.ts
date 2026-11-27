@@ -9,8 +9,8 @@
  */
 import { randomBytes } from 'node:crypto'
 import { constants as fsConstants } from 'node:fs'
-import { mkdir, open, opendir, rename, rm, stat, unlink } from 'node:fs/promises'
-import { basename, dirname, join } from 'node:path'
+import { mkdir, open, opendir, realpath, rename, rm, stat, unlink } from 'node:fs/promises'
+import { basename, dirname, isAbsolute, join, relative } from 'node:path'
 import type { ConflictPolicy } from '@shared/schemas'
 import { numberedName, sanitizeFileName } from '@shared/fileName'
 
@@ -42,6 +42,19 @@ export interface ServiceContext {
 
 export function throwIfCancelled(signal?: AbortSignal): void {
   if (signal?.aborted) throw new CancelledError()
+}
+
+/**
+ * Throws unless the existing directory `dir` really lies inside `root` once junctions and
+ * symbolic links are resolved. Used before writing nested paths (archive entries,
+ * organizer sub-folders) so a pre-existing link cannot redirect writes elsewhere.
+ */
+export async function assertRealWithin(root: string, dir: string): Promise<void> {
+  const [realRoot, realDir] = await Promise.all([realpath(root), realpath(dir)])
+  const rel = relative(realRoot.toLowerCase(), realDir.toLowerCase())
+  if (rel.startsWith('..') || isAbsolute(rel)) {
+    throw new Error('A folder inside the destination is a link to another location; FileForge will not write through it')
+  }
 }
 
 export async function pathExists(path: string): Promise<boolean> {

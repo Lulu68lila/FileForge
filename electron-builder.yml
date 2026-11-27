@@ -16,6 +16,17 @@ asarUnpack:
   - '**/node_modules/@img/**'
 # Prebuilt N-API binaries work with Electron as-is; no native rebuild is required.
 npmRebuild: false
+# Electron fuses: disable runtime switches FileForge doesn't need.
+# Node CLI inspect arguments stay enabled so the end-to-end test can drive the packaged
+# app; disabling them is a further hardening option for release builds.
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: true
+  enableCookieEncryption: true
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  grantFileProtocolExtraPrivileges: false
 win:
   executableName: FileForge
   icon: build/icon.ico

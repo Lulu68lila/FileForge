@@ -23,6 +23,7 @@ import {
   CancelledError,
   type ServiceContext,
   abandonOutput,
+  assertRealWithin,
   commitOutput,
   reserveOutput,
   throwIfCancelled,
@@ -140,7 +141,7 @@ export async function createZip(sources: string[], options: CreateZipOptions): P
     }
     zip.end()
 
-    const out = createWriteStream(reserved.tempPath)
+    const out = createWriteStream(reserved.tempPath, { flags: 'wx' })
     const onAbort = () => {
       zip.outputStream.unpipe(out)
       out.destroy(new CancelledError())
@@ -246,6 +247,8 @@ export interface ExtractZipOptions extends ServiceContext {
   outputDir: string
   createSubfolder: boolean
   policy: ConflictPolicy
+  /** Called with the path of every file written. */
+  onFile?: (path: string) => void
 }
 
 export async function extractZip(archive: string, options: ExtractZipOptions): Promise<ZipExtractResult> {
@@ -284,12 +287,15 @@ export async function extractZip(archive: string, options: ExtractZipOptions): P
       const target = safeEntryTarget(destination, entry.fileName)
       if (isDirectoryEntry(entry)) {
         await mkdir(target, { recursive: true })
+        await assertRealWithin(destination, target)
         continue
       }
       if (isSymlinkEntry(entry)) {
         skipped++
         continue
       }
+      await mkdir(dirname(target), { recursive: true })
+      await assertRealWithin(destination, dirname(target))
       const reserved = await reserveOutput(dirname(target), basename(target), options.policy)
       if (!reserved) {
         skipped++
@@ -308,11 +314,12 @@ export async function extractZip(archive: string, options: ExtractZipOptions): P
         const onAbort = () => readStream.destroy(new CancelledError())
         options.signal?.addEventListener('abort', onAbort, { once: true })
         try {
-          await pipeline(readStream, counter, createWriteStream(reserved.tempPath))
+          await pipeline(readStream, counter, createWriteStream(reserved.tempPath, { flags: 'wx' }))
         } finally {
           options.signal?.removeEventListener('abort', onAbort)
         }
         await commitOutput(reserved)
+        options.onFile?.(reserved.path)
         files++
       } catch (error) {
         await abandonOutput(reserved)

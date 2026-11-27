@@ -38,3 +38,6 @@ First release.
 
 - Sandboxed renderer with context isolation, strict CSP and a validated, capability-based
   IPC API; PDF processing isolated in a utility process.
+- Hardened after an internal security review: archive extraction can no longer widen file
+  access, link-aware checks for not-yet-existing paths, archive entries and organizer
+  folders, DNS/WebRTC egress blocked, Electron fuses enabled.

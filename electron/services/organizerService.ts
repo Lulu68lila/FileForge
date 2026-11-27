@@ -9,7 +9,7 @@ import type { OrganizerConfig } from '@shared/schemas'
 import type { ItemResult, OrganizeMove, OrganizePlan } from '@shared/types'
 import { numberedName } from '@shared/fileName'
 import { resolveDestination } from '@shared/organizerRules'
-import { describeFsError, isHiddenOrSystem, pathExists, throwIfCancelled, type ServiceContext } from './fsUtils'
+import { assertRealWithin, describeFsError, isHiddenOrSystem, pathExists, throwIfCancelled, type ServiceContext } from './fsUtils'
 import { undoPairs, type RenamePair } from './renameService'
 
 const MAX_FILES = 50_000
@@ -113,6 +113,7 @@ export async function applyOrganize(
       throwIfCancelled(context.signal)
       const targetDir = resolve(plan.folder, ...move.targetFolder.split('/'))
       await mkdir(targetDir, { recursive: true })
+      await assertRealWithin(plan.folder, targetDir)
       let target = join(targetDir, move.finalName)
       for (let n = 2; await pathExists(target); n++) target = join(targetDir, numberedName(move.name, n))
       await rename(move.from, target)

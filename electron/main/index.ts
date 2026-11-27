@@ -19,6 +19,7 @@ import { APP_HOST, APP_SCHEME, IPC_EVENTS } from '@shared/ipc'
 import type { JobUpdate, Settings } from '@shared/types'
 import { safeRemoveDir } from '@services/fsUtils'
 import { AccessRegistry } from './security/accessRegistry'
+import { hasShellNamespaceSegment } from './security/pathGuard'
 import { SettingsStore } from './stores/settingsStore'
 import { HistoryStore } from './stores/historyStore'
 import { JobManager, type FinishedJob } from './jobs/jobManager'
@@ -37,6 +38,10 @@ const TITLE_BAR_HEIGHT = 44
 if (process.env.FILEFORGE_USER_DATA) app.setPath('userData', process.env.FILEFORGE_USER_DATA)
 
 app.setAppUserModelId('com.fileforge.app')
+// FileForge never needs the network. Make DNS resolution fail for everything except the
+// local dev server, so no request type (including ones webRequest cannot see, such as
+// WebRTC/STUN or DNS prefetch) can reach the outside world.
+app.commandLine.appendSwitch('host-resolver-rules', 'MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1')
 registerSchemesAsPrivileged()
 
 const hasInstanceLock = app.requestSingleInstanceLock()
@@ -133,7 +138,7 @@ async function createWindow(): Promise<void> {
       nodeIntegration: false,
       webSecurity: true,
       spellcheck: false,
-      devTools: !app.isPackaged || process.env.FILEFORGE_DEVTOOLS === '1'
+      devTools: !app.isPackaged
     }
   })
 
@@ -144,6 +149,7 @@ async function createWindow(): Promise<void> {
 
   const contents = mainWindow.webContents
   contents.setWindowOpenHandler(() => ({ action: 'deny' }))
+  contents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp')
   contents.on('will-navigate', (event, url) => {
     // The renderer is a single-page app: block every navigation (including dropped files).
     if (originOf(url) !== rendererOrigin()) event.preventDefault()
@@ -176,7 +182,7 @@ async function onJobFinished(job: FinishedJob): Promise<void> {
     note.show()
   }
 
-  if (settings.processing.openOutputWhenDone && job.status === 'success' && job.outputDir) {
+  if (settings.processing.openOutputWhenDone && job.status === 'success' && job.outputDir && !hasShellNamespaceSegment(job.outputDir)) {
     try {
       if ((await stat(job.outputDir)).isDirectory()) await shell.openPath(job.outputDir)
     } catch {

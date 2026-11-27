@@ -299,6 +299,9 @@ function ExtractTab() {
         <div className="flex flex-col gap-4">
           <OutputFolderField value={s.extractOut} onChange={(dir) => s.set({ extractOut: dir })} sourceLabel="Same folder as the archive" label="Extract to" />
           <Switch label="Create a folder for the contents" description={`Extract into “${splitName(s.archive.name).base}”`} checked={s.subfolder} onChange={(subfolder) => s.set({ subfolder })} />
+          {!s.subfolder && !s.extractOut && (
+            <p className="text-xs text-warning">Without a sub-folder, choose the destination with Change — FileForge only extracts loose files into a folder you picked.</p>
+          )}
           <p className="text-xs text-subtle">Files that already exist are kept; extracted copies get a number instead of overwriting.</p>
           <Button variant="primary" size="lg" block disabled={!inspection || running || inspection.encryptedEntries > 0} onClick={() => void extract()}>
             Extract {inspection ? `${inspection.files.toLocaleString()} file${inspection.files === 1 ? '' : 's'}` : ''}

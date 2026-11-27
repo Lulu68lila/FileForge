@@ -48,3 +48,15 @@ export function isWithin(parent: string, child: string): boolean {
   const rel = relative(p, c)
   return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel))
 }
+
+/**
+ * Folder names like "name.{CLSID}" are opened by Windows shell extensions instead of as
+ * plain folders, so FileForge never asks the shell to open them.
+ */
+export function hasShellNamespaceSegment(path: string): boolean {
+  return path.split(/[\\/]/).some((segment) => /\.\{[0-9a-f-]+\}$/i.test(segment.trim()))
+}
+
+export function isDriveRoot(path: string): boolean {
+  return /^[a-zA-Z]:[\\/]?$/.test(path)
+}

@@ -7,8 +7,15 @@
  * the preload script; script-created File objects have no path) — plus the configured
  * default output folder and files FileForge itself produced.
  *
- * Containment is checked both lexically and on the resolved real path, so a junction
- * or symlink inside a granted folder cannot be used to reach outside it.
+ * Two different capabilities exist and must not be confused:
+ * - READ / MODIFY: a granted file, or anything inside a granted folder.
+ * - CREATE NEW FILES: inside a granted folder, or directly next to a granted item.
+ *   Being allowed to create new files somewhere never turns into a read grant for that
+ *   folder; only the specific files FileForge writes are granted afterwards.
+ *
+ * Containment is checked lexically and again on the real path (for paths that do not
+ * exist yet, on their deepest existing ancestor), so a junction or symlink inside a
+ * granted folder cannot be used to reach outside it.
  */
 import { realpath } from 'node:fs/promises'
 import { dirname } from 'node:path'
@@ -29,6 +36,21 @@ async function tryRealpath(path: string): Promise<string | null> {
     return null
   }
 }
+
+/** Real path of `path`, or of its deepest existing ancestor plus the remaining segments. */
+export async function resolveExistingPrefix(path: string): Promise<{ real: string; existing: string } | null> {
+  let current = path
+  for (let i = 0; i < 64; i++) {
+    const real = await tryRealpath(current)
+    if (real) return { real, existing: current }
+    const parent = dirname(current)
+    if (parent === current) return null
+    current = parent
+  }
+  return null
+}
+
+const OUTSIDE = 'This location resolves outside the folder you selected (symbolic link or junction).'
 
 export class AccessRegistry {
   private files = new Map<string, Grant>()
@@ -51,8 +73,13 @@ export class AccessRegistry {
     return normalized
   }
 
-  revokeDir(path: string): void {
-    this.dirs.delete(this.key(normalizeUserPath(path)))
+  /** True only for a folder the user granted itself (not a parent, not a sub-folder). */
+  isGrantedDirectory(path: string): boolean {
+    try {
+      return this.dirs.has(this.key(normalizeUserPath(path)))
+    } catch {
+      return false
+    }
   }
 
   private lexicallyReadable(path: string): Grant | null {
@@ -77,9 +104,24 @@ export class AccessRegistry {
   }
 
   /**
-   * Output folders: a granted folder (or inside one), or the folder that directly
-   * contains a granted file or folder (so results can be saved next to their source).
-   * Services never overwrite existing files, so this only allows creating new ones.
+   * Folders where tools may write files with nested paths (e.g. extracting an archive
+   * without a sub-folder): only inside a folder the user granted explicitly.
+   */
+  async assertWithinGrantedDir(input: unknown): Promise<string> {
+    const dir = normalizeUserPath(input)
+    for (const grant of this.dirs.values()) {
+      if (isWithin(grant.path, dir)) {
+        await this.assertRealContainment(dir, grant)
+        return dir
+      }
+    }
+    throw new AccessDeniedError('Choose this folder with the folder picker before extracting into it.')
+  }
+
+  /**
+   * Output folders for new files with plain names: a granted folder (or inside one), or
+   * the folder that directly contains a granted file or folder (so results can be saved
+   * next to their source). Services never overwrite existing files.
    */
   async assertWritableDir(input: unknown): Promise<string> {
     const dir = normalizeUserPath(input)
@@ -90,11 +132,17 @@ export class AccessRegistry {
       }
     }
     for (const grant of [...this.files.values(), ...this.dirs.values()]) {
-      if (samePath(dirname(grant.path), dir)) return dir
+      if (samePath(dirname(grant.path), dir)) {
+        // The folder must still be the real parent of the granted item.
+        const real = await tryRealpath(dir)
+        if (real && grant.real && !samePath(real, dirname(grant.real))) throw new AccessDeniedError(OUTSIDE)
+        return dir
+      }
     }
     throw new AccessDeniedError('FileForge has not been given access to this output folder. Choose it with the folder picker.')
   }
 
+  /** Synchronous lexical check, used only as a fast pre-filter. Prefer assertReadable. */
   isReadable(path: string): boolean {
     try {
       return this.lexicallyReadable(normalizeUserPath(path)) !== null
@@ -105,9 +153,15 @@ export class AccessRegistry {
 
   private async assertRealContainment(path: string, grant: Grant): Promise<void> {
     if (!grant.real) return // grant target did not exist when granted (e.g. new output folder)
-    const real = await tryRealpath(path)
-    if (!real) return // does not exist yet: lexical containment is what matters
-    if (grant.kind === 'file' ? samePath(real, grant.real) : isWithin(grant.real, real)) return
-    throw new AccessDeniedError('This location resolves outside the folder you selected (symbolic link or junction).')
+    const resolved = await resolveExistingPrefix(path)
+    if (!resolved) return
+    if (resolved.existing === path) {
+      // The path itself exists: it must be (inside) the granted item.
+      if (grant.kind === 'file' ? samePath(resolved.real, grant.real) : isWithin(grant.real, resolved.real)) return
+      throw new AccessDeniedError(OUTSIDE)
+    }
+    // Not created yet: its deepest existing ancestor must be inside the granted folder.
+    if (grant.kind === 'dir' && isWithin(grant.real, resolved.real)) return
+    throw new AccessDeniedError(OUTSIDE)
   }
 }

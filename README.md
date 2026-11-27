@@ -70,8 +70,8 @@ Requirements: Windows 10 or 11, 64-bit. No Node.js or other runtime is needed.
 
 FileForge is local-first by design:
 
-- No network access: the app loads no remote content and the window blocks all
-  `http(s)`/`ws(s)` requests. It works fully offline.
+- No network access: the app loads no remote content, blocks all `http(s)`/`ws(s)`
+  requests, disables DNS resolution and non-proxied WebRTC traffic. It works fully offline.
 - No account, no advertising, no telemetry, no crash reporting.
 - Settings and history are JSON files in `%APPDATA%\FileForge` and can be cleared from
   the app. Uninstalling keeps them unless you delete that folder.
@@ -90,12 +90,17 @@ FileForge is local-first by design:
   a native dialog or dropped onto the window (drop paths are resolved from genuine `File`
   objects in the preload script). Paths are normalized, device-namespace paths are
   rejected, and containment is checked both lexically and on the real path so junctions
-  cannot escape a granted folder.
+  cannot escape a granted folder (also for paths that don't exist yet). Being allowed to
+  save new files next to a picked file never grants access to the rest of that folder, and
+  archives are only extracted loose into a folder you picked yourself.
 - Outputs are written to a temporary file and committed atomically; existing files are
   never overwritten (numbered names or skip, your choice).
 - CPU-heavy PDF work runs in a separate utility process, so a malformed PDF cannot freeze
   or crash the app. Encrypted PDFs and ZIPs are detected and reported, not processed.
-- No shell commands are executed. Opening folders uses the OS shell only for directories.
+- No shell commands are executed. Opening folders uses the OS shell only for plain
+  directories.
+- Electron fuses disable `ELECTRON_RUN_AS_NODE` and `NODE_OPTIONS`, enforce asar integrity
+  and loading the app only from its archive.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for details.
 

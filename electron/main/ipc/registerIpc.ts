@@ -24,7 +24,7 @@ import { listNames } from '@services/renameService'
 import { walkFiles } from '@services/fsUtils'
 import { handle, UserFacingError } from './handle'
 import type { AccessRegistry } from '../security/accessRegistry'
-import { normalizeUserPath } from '../security/pathGuard'
+import { hasShellNamespaceSegment, isDriveRoot, normalizeUserPath } from '../security/pathGuard'
 import type { SettingsStore } from '../stores/settingsStore'
 import type { HistoryStore } from '../stores/historyStore'
 import type { JobManager } from '../jobs/jobManager'
@@ -157,6 +157,8 @@ export function registerIpc(ctx: IpcContext): void {
     for (const p of paths) {
       try {
         const normalized = normalizeUserPath(p)
+        // A whole drive is never granted from a drop (pick it in the dialog if intended).
+        if (isDriveRoot(normalized)) continue
         const info = await stat(normalized)
         if (info.isDirectory()) await registry.grantDir(normalized)
         else await registry.grantFile(normalized)
@@ -192,6 +194,7 @@ export function registerIpc(ctx: IpcContext): void {
     return out
   })
 
+  // Names only (no contents), for collision checks next to files the user picked.
   handle(IPC.filesListNames, z.tuple([z.array(pathString).max(1000)]), async ([dirs]) => {
     const out = []
     for (const d of dirs) {
@@ -274,7 +277,10 @@ export function registerIpc(ctx: IpcContext): void {
     const { lastFolders: _ignored, ...safePatch } = patch
     void _ignored
     if (safePatch.defaultOutputDir) {
-      safePatch.defaultOutputDir = await registry.assertWritableDir(safePatch.defaultOutputDir)
+      // Persisted and re-granted at every start, so it must be a folder the user picked.
+      const dir = normalizeUserPath(safePatch.defaultOutputDir)
+      if (!registry.isGrantedDirectory(dir)) throw new UserFacingError('Choose the default output folder with the folder picker', 'ACCESS_DENIED')
+      safePatch.defaultOutputDir = dir
     }
     if (safePatch.rememberLastFolders === false) Object.assign(safePatch, { lastFolders: {} })
     const updated = await ctx.settings.update(safePatch)
@@ -303,7 +309,7 @@ export function registerIpc(ctx: IpcContext): void {
         /* try next */
       }
     }
-    if (entry.outputDir) {
+    if (entry.outputDir && !hasShellNamespaceSegment(entry.outputDir)) {
       try {
         if ((await stat(entry.outputDir)).isDirectory()) {
           await shell.openPath(entry.outputDir)
@@ -328,7 +334,7 @@ export function registerIpc(ctx: IpcContext): void {
     const dir = await registry.assertWritableDir(p)
     // Never shell-open a file: that would launch it with its default program.
     const info = await stat(dir)
-    if (!info.isDirectory()) throw new UserFacingError('Not a folder')
+    if (!info.isDirectory() || hasShellNamespaceSegment(dir)) throw new UserFacingError('Not a plain folder')
     const error = await shell.openPath(dir)
     if (error) throw new UserFacingError(error)
   })

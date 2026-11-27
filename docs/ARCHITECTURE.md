@@ -49,10 +49,17 @@ The renderer cannot name arbitrary paths. The `AccessRegistry` holds, per sessio
 - the configured default output folder,
 - files FileForge produced itself.
 
-Reads require the path to be a granted file or inside a granted folder. Outputs may be
-written inside a granted folder or directly next to a granted item. Containment is
-checked on normalized paths and again on `realpath`, so junctions/symlinks inside a
-granted folder cannot point elsewhere. Directory walks never follow links.
+Reads require the path to be a granted file or inside a granted folder. New files with
+plain names may be written inside a granted folder or directly next to a granted item;
+that capability never becomes a read grant — only the files FileForge writes are granted
+afterwards. Writing nested paths (extracting an archive without a sub-folder) is only
+allowed inside a folder the user picked, and the default output folder must itself be a
+picked folder. Containment is checked on normalized paths and again on `realpath` (for
+paths that don't exist yet, on their deepest existing ancestor); archive extraction and
+the organizer re-check each destination directory's real path before writing, so
+junctions/symlinks cannot redirect writes. Directory walks never follow links. Drive roots
+are never granted from a drop, and folders with shell-namespace names (`x.{CLSID}`) are
+never handed to the shell.
 
 Destructive operations add their own checks: only files returned by a duplicate scan can
 be sent to the Recycle Bin (and the UI refuses to remove every copy), organizer moves are
