@@ -37,7 +37,9 @@ const TITLE_BAR_HEIGHT = 44
 // Allow automated tests to run against an isolated profile.
 if (process.env.FILEFORGE_USER_DATA) app.setPath('userData', process.env.FILEFORGE_USER_DATA)
 
-app.setAppUserModelId('com.fileforge.app')
+// Development and test runs use the stock electron.exe; giving them their own ID keeps
+// Windows from caching Electron's icon for the installed app's taskbar entry.
+app.setAppUserModelId(app.isPackaged ? 'com.fileforge.app' : 'com.fileforge.app.dev')
 // FileForge never needs the network. Make DNS resolution fail for everything except the
 // local dev server, so no request type (including ones webRequest cannot see, such as
 // WebRTC/STUN or DNS prefetch) can reach the outside world.
@@ -130,7 +132,7 @@ async function createWindow(): Promise<void> {
     titleBarStyle: 'hidden',
     titleBarOverlay: titleBarOverlay(theme, mica),
     backgroundMaterial: mica ? 'mica' : undefined,
-    icon: app.isPackaged ? undefined : join(__dirname, '../../build/icon.ico'),
+    icon: app.isPackaged ? join(process.resourcesPath, 'icon.ico') : join(__dirname, '../../build/icon.ico'),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       sandbox: true,

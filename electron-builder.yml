@@ -16,6 +16,10 @@ asarUnpack:
   - '**/node_modules/@img/**'
 # Prebuilt N-API binaries work with Electron as-is; no native rebuild is required.
 npmRebuild: false
+# Window and taskbar icon, set explicitly at runtime.
+extraResources:
+  - from: build/icon.ico
+    to: icon.ico
 # Electron fuses: disable runtime switches FileForge doesn't need.
 # Node CLI inspect arguments stay enabled so the end-to-end test can drive the packaged
 # app; disabling them is a further hardening option for release builds.
