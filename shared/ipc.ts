@@ -1,6 +1,7 @@
 /** IPC channel names. Invoke channels return IpcResult<T>; event channels are main -> renderer only. */
 export const IPC = {
   appInfo: 'app:info',
+  appReady: 'app:ready',
   appOpenExternal: 'app:openExternal',
   windowTitleBarTheme: 'window:titleBarTheme',
   dialogOpenFiles: 'dialog:openFiles',

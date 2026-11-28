@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
+  ArrowLeftRight,
   ArrowRight,
   Combine,
   Copy,
@@ -8,7 +9,6 @@ import {
   HardDrive,
   ImageDown,
   RotateCcwClock,
-  SlidersHorizontal,
   Star,
   TextCursorInput,
   type LucideIcon
@@ -32,13 +32,14 @@ import { StatusBadge } from '@/components/ui/StatusBadge'
 import { TransformTag, transformOf } from '@/components/ui/TransformTag'
 import { isImageExtension } from '@shared/fileTypes'
 
-const QUICK_ACTIONS: { label: string; hint: string; to: string; icon: LucideIcon }[] = [
-  { label: 'Convert images', hint: 'PNG, JPG, WebP, AVIF, TIFF', to: '/converter', icon: SlidersHorizontal },
-  { label: 'Merge PDFs', hint: 'In the order you choose', to: '/pdf?tab=merge', icon: Combine },
-  { label: 'Compress images', hint: 'Preview before saving', to: '/images', icon: ImageDown },
-  { label: 'Create a ZIP', hint: 'From files and folders', to: '/compression', icon: FileArchive },
-  { label: 'Rename files', hint: 'Rules, preview, undo', to: '/renamer', icon: TextCursorInput },
-  { label: 'Find duplicates', hint: 'Exact SHA-256 matches', to: '/duplicates', icon: Copy }
+// Each action shows what it does to a file, in the app's before → after form.
+const QUICK_ACTIONS: { label: string; from: string; to: string; path: string; icon: LucideIcon }[] = [
+  { label: 'Convert images', from: 'PNG', to: 'WEBP', path: '/converter', icon: ArrowLeftRight },
+  { label: 'Merge PDFs', from: '3 PDF', to: '1 PDF', path: '/pdf?tab=merge', icon: Combine },
+  { label: 'Compress images', from: '4.2 MB', to: '1.1 MB', path: '/images', icon: ImageDown },
+  { label: 'Create a ZIP', from: '12 files', to: 'ZIP', path: '/compression', icon: FileArchive },
+  { label: 'Rename files', from: 'IMG_2041', to: 'Trip-001', path: '/renamer', icon: TextCursorInput },
+  { label: 'Find duplicates', from: '2 copies', to: 'Recycle Bin', path: '/duplicates', icon: Copy }
 ]
 
 const SAVING_KINDS = new Set(['image.process', 'convert.images', 'pdf.compress', 'duplicates.trash'])
@@ -60,10 +61,10 @@ function useStats(entries: HistoryEntry[]) {
 
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-lg border border-line bg-surface px-3 py-2.5">
+    <div className="min-w-0">
       <p className="text-xs text-subtle">{label}</p>
-      <p className="mt-0.5 font-display text-[19px] font-medium text-fg tabular">{value}</p>
-      {hint && <p className="text-[11px] text-subtle">{hint}</p>}
+      <p className="mt-1 font-display text-[20px] leading-none font-medium text-fg tabular">{value}</p>
+      {hint && <p className="mt-1.5 truncate text-xs text-subtle">{hint}</p>}
     </div>
   )
 }
@@ -124,24 +125,41 @@ export function HomePage() {
         </div>
       </section>
 
-      <section aria-label="Quick actions" className="grid grid-cols-3 gap-2.5 xl:grid-cols-6">
-        {QUICK_ACTIONS.map((action) => {
-          const Icon = action.icon
-          return (
-            <Link
-              key={action.label}
-              to={action.to}
-              className="group flex flex-col gap-3 rounded-xl border border-line bg-raised p-4 transition-colors duration-150 hover:border-line-strong hover:bg-raised-2"
-            >
-              <Icon size={18} strokeWidth={1.5} className="text-muted transition-colors group-hover:text-fg" />
-              <div>
-                <p className="text-[13px] font-medium text-fg">{action.label}</p>
-                <p className="mt-0.5 text-xs text-subtle">{action.hint}</p>
-              </div>
-            </Link>
-          )
-        })}
-      </section>
+      <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <section aria-label="Quick actions" className="rounded-xl border border-line bg-raised">
+          <ul className="grid h-full grid-cols-1 md:grid-cols-2 md:grid-rows-3">
+            {QUICK_ACTIONS.map((action, i) => {
+              const Icon = action.icon
+              return (
+                <li key={action.label} className={cn('border-line', i >= 2 && 'border-t', i % 2 === 1 && 'md:border-l', i === 1 && 'max-md:border-t')}>
+                  <Link to={action.path} className="group flex h-full min-h-16 items-center gap-3 px-5 transition-colors duration-150 hover:bg-hover">
+                    <Icon size={18} strokeWidth={1.5} className="shrink-0 text-muted transition-colors duration-150 group-hover:text-fg" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[13px] font-medium text-fg">{action.label}</span>
+                      <TransformTag from={action.from} to={action.to} className="mt-1" />
+                    </span>
+                    <ArrowRight size={16} strokeWidth={1.5} className="shrink-0 text-subtle opacity-0 transition-opacity duration-150 group-hover:opacity-100" />
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+
+        <Card className="flex flex-col">
+          <CardHeader title="Your activity" description="From local history on this PC" icon={RotateCcwClock} />
+          <div className="pb-4">
+            <p className="text-xs text-subtle">Space saved</p>
+            <p className="mt-1 font-display text-[32px] leading-none font-medium text-accent-text tabular">{formatBytes(stats.saved)}</p>
+            <p className="mt-2 text-xs text-subtle">Compressed images and PDFs, removed duplicates</p>
+          </div>
+          <div className="mt-auto grid grid-cols-3 gap-4 border-t border-line pt-4">
+            <Stat label="Operations" value={stats.operations.toLocaleString()} hint={`${stats.today} today`} />
+            <Stat label="Files" value={stats.files.toLocaleString()} hint={`${stats.filesToday} today`} />
+            <Stat label="Success" value={stats.successRate === null ? '—' : `${Math.round(stats.successRate)}%`} hint={stats.issues ? `${stats.issues} with issues` : 'No failures'} />
+          </div>
+        </Card>
+      </div>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Card padded={false}>
@@ -255,15 +273,6 @@ export function HomePage() {
         </Card>
 
         <div className="flex flex-col gap-5">
-          <Card>
-            <CardHeader title="Your activity" description="From local history" icon={RotateCcwClock} />
-            <div className="grid grid-cols-2 gap-2">
-              <Stat label="Operations" value={stats.operations.toLocaleString()} hint={`${stats.today} today`} />
-              <Stat label="Files processed" value={stats.files.toLocaleString()} hint={`${stats.filesToday} today`} />
-              <Stat label="Space saved" value={formatBytes(stats.saved)} hint="Images, PDFs, duplicates" />
-              <Stat label="Success rate" value={stats.successRate === null ? '—' : `${Math.round(stats.successRate)}%`} hint={stats.issues ? `${stats.issues} with issues` : 'No failures'} />
-            </div>
-          </Card>
           <Card>
             <CardHeader title="Storage" icon={HardDrive} />
             {storage === null ? (

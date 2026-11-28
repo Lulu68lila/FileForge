@@ -207,12 +207,16 @@ execFileSync(ffmpegStatic, ['-hide_banner', '-loglevel', 'error', '-f', 'lavfi',
 let { app, page, consoleErrors } = await launch()
 
 await step('onboarding appears on first run and can be completed', async () => {
-  await page.getByRole('dialog', { name: /Welcome to FileForge/ }).waitFor({ timeout: 5000 })
+  await page.getByRole('dialog', { name: /Your files, forged on this PC/ }).waitFor({ timeout: 5000 })
+  await page.waitForTimeout(1200) // let the sheet finish its opening sweep before the screenshot
   await snap(page, 'onboarding')
+  await page.getByRole('button', { name: 'Set up FileForge' }).click()
+  await page.getByRole('heading', { name: 'Nothing leaves this PC' }).waitFor()
   await page.getByRole('button', { name: 'Continue' }).click()
-  await page.getByText('Private by design').waitFor()
+  await page.getByRole('radiogroup', { name: 'Theme' }).waitFor()
   await page.getByRole('button', { name: 'Continue' }).click()
-  await page.getByRole('button', { name: 'Get started' }).click()
+  await page.getByRole('heading', { name: 'Where to start' }).waitFor()
+  await page.getByRole('button', { name: 'Open FileForge' }).click()
   await page.getByRole('dialog').waitFor({ state: 'detached', timeout: 5000 })
   const settings = JSON.parse(await readFile(join(userData, 'settings.json'), 'utf8'))
   assert.equal(settings.onboardingCompleted, true)

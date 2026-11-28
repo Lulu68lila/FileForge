@@ -23,6 +23,7 @@ function subscribe<T>(channel: string, listener: (payload: T) => void): () => vo
 const api: FileForgeApi = {
   app: {
     info: () => invoke(IPC.appInfo),
+    ready: () => invoke(IPC.appReady),
     openExternal: (url) => invoke(IPC.appOpenExternal, url)
   },
   window: {

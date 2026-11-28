@@ -1,0 +1,128 @@
+/* Startup window. Same tokens as the app (globals.css), kept here because this page
+   loads before the app bundle. */
+:root {
+  color-scheme: dark;
+  --bg: #0f1013;
+  --line: rgb(255 255 255 / 0.08);
+  --text: #ecedef;
+  --muted: #a3a7ae;
+  --subtle: #8b9099;
+  --accent: #5aa9ff;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --bg: #f6f7f9;
+    --line: rgb(15 23 42 / 0.09);
+    --text: #16181c;
+    --muted: #565c66;
+    --subtle: #676d77;
+    --accent: #0b63ce;
+  }
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  user-select: none;
+  cursor: default;
+  -webkit-app-region: drag;
+  overflow: hidden;
+}
+/* A frameless window has no edge of its own: a hairline keeps it apart from the desktop. */
+body {
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+}
+main {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 248px 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 0 32px 0 16px;
+}
+.forge {
+  width: 248px;
+  height: 230px;
+}
+.text {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+h1 {
+  margin: 0;
+  font-family: 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.lead {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+}
+.foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 28px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: 'Cascadia Mono', 'Cascadia Code', Consolas, ui-monospace, monospace;
+  font-size: 12px;
+  line-height: 16px;
+}
+.foot p {
+  margin: 0;
+}
+#status {
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.version {
+  color: var(--subtle);
+  font-variant-numeric: tabular-nums;
+}
+/* Only shown when the main process reports a measurable step. Otherwise the sheet's
+   moving heat is the activity indicator. */
+.bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 20px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--line);
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 160ms var(--ease);
+}
+.bar.on {
+  opacity: 1;
+}
+#fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 200ms var(--ease);
+}

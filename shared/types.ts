@@ -289,6 +289,8 @@ export type IpcResult<T> = { ok: true; value: T } | { ok: false; error: { code: 
 export interface FileForgeApi {
   app: {
     info(): Promise<AppInfo>
+    /** The interface has rendered: the main window can replace the startup screen. */
+    ready(): Promise<void>
     openExternal(url: 'github' | 'license' | 'issues'): Promise<void>
   }
   window: {

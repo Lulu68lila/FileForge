@@ -212,6 +212,21 @@ p { margin: 0; }
 .note p { color: var(--muted); margin-top: 6px; font-size: 15px; }
 .note strong { color: var(--text); font-weight: 600; }
 
+/* What's new */
+.release { grid-column: 1 / -1; display: grid; grid-template-columns: 280px 1fr; gap: 24px 56px; border-top: 1px solid var(--border-strong); padding-top: 40px; margin-top: 16px; scroll-margin-top: 96px; }
+.release h3 { font-size: clamp(1.375rem, 2.2vw, 1.75rem); letter-spacing: -0.01em; }
+.release-head .transform { font-size: 15px; margin-top: 12px; }
+.release-date { color: var(--subtle); font-size: 14px; margin-top: 4px; }
+.release-notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.release-notes li { color: var(--muted); font-size: 16px; line-height: 1.55; padding-left: 20px; position: relative; }
+.release-notes li::before { content: ""; position: absolute; left: 0; top: 0.7em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.release-notes strong, .release-update strong { color: var(--text); font-weight: 500; }
+.release-newer { color: var(--muted); font-size: 16px; }
+.release-update { margin-top: 32px; padding: 20px 24px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.release-update h4 { margin: 0; font-size: 1rem; font-weight: 500; }
+.release-update p { color: var(--muted); margin-top: 6px; font-size: 15px; }
+.release-all { margin-top: 20px; font-size: 15px; }
+
 /* FAQ */
 #faq h2 { margin-bottom: 28px; }
 details { border-bottom: 1px solid var(--border); }
@@ -277,6 +292,7 @@ details p { color: var(--muted); padding: 0 0 20px; font-size: 15px; }
 
 /* Small screens */
 @media (max-width: 860px) {
+  .release { grid-template-columns: 1fr; gap: 20px; padding-top: 32px; }
   .nav-inner { flex-wrap: wrap; height: auto; padding-top: 10px; gap: 4px 16px; }
   .btn-small { margin-left: auto; }
   .nav nav { order: 3; width: 100%; margin: 0 -10px; overflow-x: auto; }

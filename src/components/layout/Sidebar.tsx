@@ -58,10 +58,10 @@ export function Sidebar() {
         {APP_ITEMS.map((item) => (
           <SidebarLink key={item.id} item={item} badge={item.id === 'history' ? running : undefined} />
         ))}
-        <div className="mt-3 flex items-center gap-2 rounded-lg border border-line bg-surface px-2.5 py-2 text-[11px] leading-snug text-subtle">
-          <ShieldCheck size={14} className="shrink-0 text-success" />
-          <span>Works offline. Your files never leave this PC.</span>
-        </div>
+        <p className="mt-3 flex items-center gap-3 border-t border-line px-2.5 pt-3 text-xs text-subtle">
+          <ShieldCheck size={16} strokeWidth={1.5} className="shrink-0" />
+          Offline · files stay on this PC
+        </p>
       </div>
     </nav>
   )

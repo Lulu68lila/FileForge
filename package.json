@@ -1,7 +1,7 @@
 {
   "name": "fileforge",
   "productName": "FileForge",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "All-in-one, local-first file processing toolkit for Windows.",
   "author": "FileForge contributors",
   "license": "MIT",

@@ -63,6 +63,17 @@ if (!hasInstanceLock) app.quit()
 
 let mainWindow: BrowserWindow | null = null
 let startupSplash: Splash | null = null
+let revealTimer: NodeJS.Timeout | null = null
+const REVEAL_FALLBACK_MS = 8000
+
+function revealMainWindow(): void {
+  if (revealTimer) clearTimeout(revealTimer)
+  revealTimer = null
+  if (!mainWindow || mainWindow.isDestroyed() || mainWindow.isVisible()) return
+  mainWindow.show()
+  startupSplash?.close()
+  startupSplash = null
+}
 const registry = new AccessRegistry()
 const settingsStore = new SettingsStore(app.getPath('userData'))
 const historyStore = new HistoryStore(app.getPath('userData'))
@@ -158,10 +169,11 @@ async function createWindow(): Promise<void> {
     }
   })
 
+  // The startup screen stays until the interface has rendered (the renderer calls
+  // app.ready), so people see one loading screen, not two. If that signal never comes,
+  // the window is shown anyway so an error is never hidden behind the splash.
   mainWindow.once('ready-to-show', () => {
-    mainWindow?.show()
-    startupSplash?.close()
-    startupSplash = null
+    revealTimer = setTimeout(revealMainWindow, REVEAL_FALLBACK_MS)
   })
   mainWindow.on('closed', () => {
     mainWindow = null
@@ -273,6 +285,7 @@ app.whenReady().then(async () => {
     previewDir,
     getWindow: () => mainWindow,
     updates,
+    onRendererReady: revealMainWindow,
     applyTitleBarTheme: (theme) => {
       if (mainWindow && process.platform === 'win32') {
         mainWindow.setTitleBarOverlay(titleBarOverlay(theme, useMica(settingsStore.get())))
@@ -303,7 +316,7 @@ app.whenReady().then(async () => {
 
   const startup = settingsStore.get()
   nativeTheme.themeSource = startup.theme
-  startupSplash = createSplash(isDev ? `${rendererOrigin()}/splash.html` : `${PROD_ORIGIN}/splash.html`, resolvedTheme(startup) === 'dark')
+  startupSplash = createSplash(isDev ? `${rendererOrigin()}/splash.html` : `${PROD_ORIGIN}/splash.html`, resolvedTheme(startup) === 'dark', startup.reduceMotion)
   if (canSelfUpdate() && startup.updates.checkOnStartup) {
     // Check only. If a version is available the app offers it; nothing installs by itself.
     startupSplash.set('Checking for updates')

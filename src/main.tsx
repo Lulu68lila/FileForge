@@ -6,6 +6,7 @@ import { useSettings } from './stores/settings'
 import { useJobs } from './stores/jobs'
 import { useHistory } from './stores/ui'
 import { useUpdates } from './stores/updates'
+import { api } from './lib/api'
 
 function hideSplash(): void {
   const splash = document.getElementById('splash')
@@ -22,10 +23,17 @@ async function bootstrap(): Promise<void> {
       <App />
     </StrictMode>
   )
-  requestAnimationFrame(() => requestAnimationFrame(hideSplash))
+  // Two frames: the first screen is painted before the startup window gives way to it.
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      hideSplash()
+      void api.app.ready().catch(() => undefined)
+    })
+  )
 }
 
 bootstrap().catch((error: unknown) => {
   const splash = document.querySelector('.splash-name')
   if (splash) splash.textContent = `FileForge could not start: ${error instanceof Error ? error.message : String(error)}`
+  void api.app.ready().catch(() => undefined)
 })

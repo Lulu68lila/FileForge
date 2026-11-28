@@ -41,6 +41,8 @@ export interface IpcContext {
   previewDir: string
   getWindow: () => BrowserWindow | null
   applyTitleBarTheme: (theme: 'dark' | 'light') => void
+  /** Called once the renderer has drawn its first screen. */
+  onRendererReady: () => void
   updates: UpdateService
 }
 
@@ -104,6 +106,8 @@ export function registerIpc(ctx: IpcContext): void {
       userDataPath: app.getPath('userData')
     }
   })
+
+  handle(IPC.appReady, z.tuple([]), () => ctx.onRendererReady())
 
   handle(IPC.appOpenExternal, z.tuple([z.enum(['github', 'license', 'issues'])]), async ([key]) => {
     await shell.openExternal(EXTERNAL_LINKS[key])

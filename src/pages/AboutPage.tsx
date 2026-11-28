@@ -22,6 +22,7 @@ const LIBRARIES: [string, string, string][] = [
 export default function AboutPage() {
   const appInfo = useSettings((s) => s.appInfo)
   const setShortcutsOpen = useUi((s) => s.setShortcutsOpen)
+  const update = useSettings((s) => s.update)
   return (
     <div>
       <PageHeader icon={Info} title="About FileForge" description="Free, open-source and local-first file tools for Windows" />
@@ -33,25 +34,26 @@ export default function AboutPage() {
               <h2 className="font-display text-[22px] font-medium text-fg">FileForge</h2>
               <p className="text-[13px] text-muted">Version {appInfo?.version ?? '—'} · MIT License</p>
               <p className="mt-2 text-[13px] text-muted">Convert, compress, merge, split, rename, de-duplicate and organize files — all in one app that never uploads anything.</p>
+              <p className="mt-2 text-xs text-subtle">Created by Lulu68lila · Assisted by Claude</p>
             </div>
           </Card>
           <Card>
             <CardHeader title="Privacy" icon={ShieldCheck} description="What FileForge does and does not do" />
             <ul className="flex flex-col gap-3 text-[13px]">
               <li className="flex gap-3">
-                <CloudOff size={16} className="mt-0.5 shrink-0 text-success" />
+                <CloudOff size={16} className="mt-0.5 shrink-0 text-muted" />
                 <span className="text-muted">
-                  <span className="text-fg">Everything runs locally.</span> FileForge has no servers, makes no network requests and works fully offline.
+                  <span className="text-fg">Everything runs locally.</span> FileForge has no servers and works fully offline. Its only connection is the optional update check with GitHub, which you can turn off in Settings.
                 </span>
               </li>
               <li className="flex gap-3">
-                <EyeOff size={16} className="mt-0.5 shrink-0 text-success" />
+                <EyeOff size={16} className="mt-0.5 shrink-0 text-muted" />
                 <span className="text-muted">
                   <span className="text-fg">No telemetry, no account, no ads.</span> Settings and history are plain JSON files in your user profile.
                 </span>
               </li>
               <li className="flex gap-3">
-                <ShieldCheck size={16} className="mt-0.5 shrink-0 text-success" />
+                <ShieldCheck size={16} className="mt-0.5 shrink-0 text-muted" />
                 <span className="text-muted">
                   <span className="text-fg">Sandboxed interface.</span> The window can only touch files and folders you pick or drop, results never overwrite existing files, and removals go to the Recycle Bin.
                 </span>
@@ -104,6 +106,9 @@ export default function AboutPage() {
               </Button>
               <Button variant="ghost" onClick={() => setShortcutsOpen(true)}>
                 Keyboard shortcuts
+              </Button>
+              <Button variant="ghost" onClick={() => void update({ onboardingCompleted: false })}>
+                Show the welcome screens again
               </Button>
             </div>
           </Card>

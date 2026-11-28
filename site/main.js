@@ -29,6 +29,27 @@ async function showLatestRelease() {
   setText('.js-size', formatSize(installer.size))
   setText('.js-file', installer.name)
   if (release.published_at) setText('.js-date', formatDate(release.published_at))
+  showReleaseNotes(version, release.html_url)
+}
+
+// The notes on the page are written for one version. When GitHub has a newer one, say so
+// and link to its own notes instead of showing outdated ones.
+function isNewer(a, b) {
+  const pa = a.split('.').map(Number)
+  const pb = b.split('.').map(Number)
+  for (let i = 0; i < 3; i++) if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) > (pb[i] || 0)
+  return false
+}
+
+function showReleaseNotes(version, url) {
+  const box = document.querySelector('.js-release')
+  if (!box || !isNewer(version, box.dataset.version)) return
+  setText('.js-version-number', version)
+  box.querySelector('.js-release-notes').hidden = true
+  for (const el of box.querySelectorAll('.js-release-from')) el.hidden = true
+  box.querySelector('.js-release-newer').hidden = false
+  const link = box.querySelector('.js-release-link')
+  if (link && typeof url === 'string' && url.startsWith(`https://github.com/${REPO}/releases/`)) link.href = url
 }
 
 showLatestRelease().catch(() => {})

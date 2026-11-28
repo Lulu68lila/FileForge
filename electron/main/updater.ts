@@ -26,22 +26,22 @@ export interface Splash {
   window: BrowserWindow
 }
 
-export function createSplash(pageUrl: string, dark: boolean): Splash {
+export function createSplash(pageUrl: string, dark: boolean, reduceMotion = false): Splash {
   const win = new BrowserWindow({
-    width: 380,
-    height: 260,
+    width: 520,
+    height: 300,
     frame: false,
     resizable: false,
     show: false,
     center: true,
     title: 'FileForge',
-    backgroundColor: dark ? '#121316' : '#f6f7f9',
+    backgroundColor: dark ? '#0f1013' : '#f6f7f9',
     webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false }
   })
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   win.webContents.on('will-navigate', (e) => e.preventDefault())
   win.once('ready-to-show', () => win.show())
-  void win.loadURL(`${pageUrl}?v=${encodeURIComponent(app.getVersion())}`)
+  void win.loadURL(`${pageUrl}?v=${encodeURIComponent(app.getVersion())}${reduceMotion ? '&still=1' : ''}`)
   return {
     window: win,
     set(status, progress) {

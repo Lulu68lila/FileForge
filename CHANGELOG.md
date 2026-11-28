@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] — 2026-11-28
+
+### Changed
+
+- Startup screen redrawn: the FileForge sheet prints itself in dots, like the website, and
+  stays up until the app has rendered, so there is one loading screen instead of two.
+- First run is now a full-window, four-step setup next to the halftone sheet: welcome, what
+  stays on this PC (with the update check switch), theme with previews and default output
+  folder, then a list of tasks to start with and their shortcuts. About → "Show the welcome
+  screens again" reopens it.
+- Home: quick actions show what each one does (PNG → WEBP), space saved leads the activity
+  card, and the sidebar's privacy note is a quiet line.
+- About credits the author (Lulu68lila, assisted by Claude) and states that the optional
+  update check is the app's only connection.
+
 ## [1.1.0] — 2026-11-28
 
 ### Added

@@ -41,7 +41,10 @@ export default defineConfig({
       minify: true,
       sourcemap: false,
       rollupOptions: {
-        input: { index: resolve(import.meta.dirname, 'src/index.html') }
+        input: {
+          index: resolve(import.meta.dirname, 'src/index.html'),
+          splash: resolve(import.meta.dirname, 'src/splash.html')
+        }
       }
     }
   }
