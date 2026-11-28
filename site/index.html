@@ -43,12 +43,11 @@
     <!-- Hero -->
     <section class="hero" id="top">
       <div class="wrap">
-        <p class="eyebrow">Gratuit · Open source · Windows 10 et 11</p>
-        <h1>Tous vos outils de fichiers.<br />Une seule app. Rien ne quitte votre PC.</h1>
+        <h1>Tous vos outils de fichiers, dans une seule app qui reste sur votre PC</h1>
         <p class="lead">
           Convertir une image ou une vidéo, fusionner des PDF, renommer 500 photos,
-          retrouver les doublons, ranger un dossier Téléchargements :
-          FileForge fait tout ça hors ligne, sans compte et sans publicité.
+          retrouver les doublons, ranger un dossier Téléchargements. Hors ligne,
+          sans compte et sans publicité.
         </p>
         <div class="cta-row">
           <a class="btn btn-primary js-download" href="https://github.com/Lulu68lila/FileForge/releases/download/v1.1.0/FileForge-Setup-1.1.0.exe">
@@ -57,12 +56,20 @@
           </a>
           <a class="btn btn-ghost" href="#outils">Voir les outils</a>
         </div>
-        <p class="meta"><span class="js-version">Version 1.1.0</span> · <span class="js-size">193 Mo</span> · Windows 64 bits · interface en anglais</p>
+        <p class="meta">Gratuit et open source · <span class="js-version">Version 1.1.0</span> · <span class="js-size">193 Mo</span> · Windows 10 et 11, 64 bits · interface en anglais</p>
         <p class="platform-note js-platform-note" hidden>FileForge s'installe sur un PC Windows. Ouvrez cette page depuis votre ordinateur pour le télécharger.</p>
         <div class="after-download js-after-download" role="status" aria-live="polite"></div>
 
         <figure class="window hero-shot">
-          <div class="window-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="titlebar" aria-hidden="true">
+            <img src="assets/logo.svg" alt="" width="16" height="16" />
+            <span>FileForge</span>
+            <span class="controls">
+              <svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 5h10" stroke="currentColor"/></svg>
+              <svg width="10" height="10" viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="currentColor"/></svg>
+              <svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 0l10 10M10 0 0 10" stroke="currentColor"/></svg>
+            </span>
+          </div>
           <img src="assets/shots/home.png" width="1320" height="860" alt="L'écran d'accueil de FileForge : raccourcis vers les outils, activité récente et fichiers traités." />
         </figure>
       </div>
@@ -74,33 +81,61 @@
         <h2>Sept outils au lieu de sept logiciels</h2>
         <p class="section-lead">Chacun montre un aperçu avant d'agir, n'écrase jamais un fichier existant et se retrouve dans l'historique.</p>
         <ul class="tools">
-          <li class="wide">
-            <h3>Convertisseur</h3>
-            <p>Images (PNG, JPG, WebP, AVIF, TIFF, GIF), documents Word et Markdown vers PDF, CSV ↔ Excel ↔ JSON, audio et vidéo (MP4, MP3, WAV, FLAC…).</p>
+          <li>
+            <svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg>
+            <div>
+              <h3>Convertisseur</h3>
+              <p>Images (PNG, JPG, WebP, AVIF, TIFF, GIF), Word et Markdown vers PDF, CSV, Excel et JSON entre eux, audio et vidéo (MP4, MP3, WAV, FLAC…).</p>
+              <p class="transform"><span>rapport.docx</span> <span class="arrow" aria-label="devient">→</span> <span class="after">rapport.pdf</span></p>
+            </div>
           </li>
           <li>
-            <h3>Outils PDF</h3>
-            <p>Fusionner, découper, réordonner par glisser-déposer, pivoter, supprimer ou extraire des pages.</p>
+            <svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+            <div>
+              <h3>Outils PDF</h3>
+              <p>Fusionner, découper, réordonner par glisser-déposer, pivoter, supprimer ou extraire des pages.</p>
+              <p class="transform"><span>devis.pdf + annexes.pdf</span> <span class="arrow" aria-label="devient">→</span> <span class="after">dossier.pdf</span></p>
+            </div>
           </li>
           <li>
-            <h3>Outils image</h3>
-            <p>Compresser, redimensionner, recadrer, pivoter, avec comparaison avant/après et le gain en pourcentage.</p>
+            <svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+            <div>
+              <h3>Outils image</h3>
+              <p>Compresser, redimensionner, recadrer, pivoter, avec comparaison avant/après et le gain en pourcentage.</p>
+              <p class="transform"><span>IMG_2041.png</span> <span class="arrow" aria-label="devient">→</span> <span class="after">IMG_2041.webp</span></p>
+            </div>
           </li>
           <li>
-            <h3>Compression</h3>
-            <p>Créer des archives ZIP, voir ce qu'elles contiennent et les extraire en toute sécurité.</p>
+            <svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>
+            <div>
+              <h3>Compression</h3>
+              <p>Créer des archives ZIP, voir ce qu'elles contiennent et les extraire en toute sécurité.</p>
+              <p class="transform"><span>Vacances 2026</span> <span class="arrow" aria-label="devient">→</span> <span class="after">Vacances 2026.zip</span></p>
+            </div>
           </li>
           <li>
-            <h3>Renommage en lot</h3>
-            <p>Préfixe, numérotation, dates, rechercher-remplacer, majuscules. Aperçu ligne par ligne et annulation.</p>
+            <svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h-1a2 2 0 0 1-2-2 2 2 0 0 1-2 2H6"/><path d="M13 8h7a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-7"/><path d="M5 16H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h1"/><path d="M6 4h1a2 2 0 0 1 2 2 2 2 0 0 1 2-2h1"/><path d="M9 6v12"/></svg>
+            <div>
+              <h3>Renommage en lot</h3>
+              <p>Préfixe, numérotation, dates, rechercher-remplacer, majuscules. Aperçu ligne par ligne et annulation.</p>
+              <p class="transform"><span>DSC00412.jpg</span> <span class="arrow" aria-label="devient">→</span> <span class="after">2026-07-14_001.jpg</span></p>
+            </div>
           </li>
           <li>
-            <h3>Doublons</h3>
-            <p>Trouve les copies exactes (empreinte SHA-256) et les envoie à la Corbeille, même par dizaines de milliers.</p>
+            <svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+            <div>
+              <h3>Doublons</h3>
+              <p>Trouve les copies exactes (empreinte SHA-256) et les envoie à la Corbeille, même par dizaines de milliers.</p>
+              <p class="transform"><span>facture (1).pdf</span> <span class="arrow" aria-label="devient">→</span> <span class="after">Corbeille</span></p>
+            </div>
           </li>
           <li>
-            <h3>Rangement</h3>
-            <p>Trie un dossier en sous-dossiers par type, extension, date ou vos propres règles. Annulable.</p>
+            <svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2.5a1 1 0 0 1-.8-.4l-.9-1.2A1 1 0 0 0 15 3h-2a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1Z"/><path d="M20 21a1 1 0 0 0 1-1v-3a1 1 0 0 0-1-1h-2.9a1 1 0 0 1-.88-.55l-.42-.85a1 1 0 0 0-.92-.6H13a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1Z"/><path d="M3 5a2 2 0 0 0 2 2h3"/><path d="M3 3v13a2 2 0 0 0 2 2h3"/></svg>
+            <div>
+              <h3>Rangement</h3>
+              <p>Trie un dossier en sous-dossiers par type, extension, date ou vos propres règles. Annulable.</p>
+              <p class="transform"><span>Téléchargements</span> <span class="arrow" aria-label="devient">→</span> <span class="after">Images, Documents, Archives</span></p>
+            </div>
           </li>
         </ul>
       </div>
