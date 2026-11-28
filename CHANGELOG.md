@@ -4,6 +4,24 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] — 2026-11-28
+
+### Added
+
+- File Converter categories: **Documents** (DOCX, Markdown, HTML, text → PDF/HTML/text;
+  PDF → text or page images), **Data** (CSV, TSV, JSON, Excel) and **Audio & video**
+  (MP4, WebM, MKV, GIF, MP3, M4A, WAV, FLAC, OGG via FFmpeg).
+- Startup screen with automatic updates from GitHub Releases (checksum-verified, silent
+  install, settings and history kept). Can be turned off in Settings.
+
+### Changed
+
+- Duplicate Finder handles very large selections (up to 500,000 files), moves files to
+  the Recycle Bin six at a time, keeps the action bar above the results, adds "keep the
+  shortest path" and a "show all groups" option.
+- New Windows app identity (`com.fileforge.desktop`) so the taskbar and notifications show
+  the FileForge icon. Installing 1.1.0 over 1.0.x keeps settings and history.
+
 ## [1.0.1] — 2026-11-27
 
 ### Changed — visual polish (unslop)

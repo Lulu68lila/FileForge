@@ -33,9 +33,9 @@ import { printHtmlFile, printHtmlString } from './documents/printToPdf'
 
 /** The bundled FFmpeg executable (unpacked from the asar archive in packaged builds). */
 function ffmpegPath(): string {
+  if (app.isPackaged) return join(process.resourcesPath, 'ffmpeg', 'ffmpeg.exe')
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const path = require('ffmpeg-static') as string
-  return path.replace(/app\.asar([\\/])/, 'app.asar.unpacked$1')
+  return require('ffmpeg-static') as string
 }
 import type { RunnerDeps } from './jobs/runners'
 

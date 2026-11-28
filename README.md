@@ -26,12 +26,12 @@ destructive asks first.
 
 | Module | What it does |
 | --- | --- |
-| **File Converter** | Batch-convert PNG, JPG, WebP, AVIF, TIFF and GIF in any direction (including all PNG/JPG/WebP/TIFF combinations), with quality, lossless and metadata options. Combine images into a single PDF (A4, Letter or image-sized pages). |
+| **File Converter** | Four categories. **Images:** PNG, JPG, WebP, AVIF, TIFF and GIF in any direction, with quality, lossless and metadata options, or combined into one PDF. **Documents:** Word (.docx), Markdown, HTML and text to PDF, HTML or text; PDF to text or to page images (PNG/JPG). **Data:** CSV, TSV, JSON and Excel (.xlsx) between each other. **Audio & video:** MP4, WebM, MKV, GIF, MP3, M4A, WAV, FLAC and OGG with FFmpeg, including extracting the soundtrack of a video. |
 | **PDF Tools** | Visual page grid (PDF.js) to reorder by drag-and-drop, rotate, delete and extract pages. Merge documents in any order, split into single pages / every N pages / custom ranges, lossless structural optimization, and document information. |
 | **Image Tools** | Compress, convert, resize (percent, fit, fill), rotate/flip and crop (free or fixed ratio) with a live before/after compare slider, original vs. result size and savings %. EXIF/metadata inspector. Settings apply to a whole batch. |
 | **Compression** | Create ZIP archives from files and folders (store → maximum compression), inspect archive contents and extract safely (protection against path traversal, size checks, no overwrites). |
 | **Batch Renamer** | Rule pipeline: prefix, suffix, find & replace (with regex), remove characters, numbering, dates, capitalization, custom patterns (`{name}_{n:3}`) and extension changes. Live before/after table, Windows-name validation, conflict detection, confirmation and undo. |
-| **Duplicate Finder** | Scans folders recursively, compares sizes, then SHA-256 hashes of full contents. Grouped results, quick "keep oldest/newest" selection, and moves only confirmed copies to the Recycle Bin — never every copy of a file. |
+| **Duplicate Finder** | Scans folders recursively, compares sizes, then SHA-256 hashes of full contents. Grouped results, one-click selection across all groups (keep oldest, newest or shortest path), and moves only confirmed copies to the Recycle Bin, several at a time and in batches of any size — never every copy of a file. |
 | **File Organizer** | Sort a folder's files into sub-folders by type, extension, modified or created date, plus your own rules ("name contains *invoice* → Finance/Invoices"). Full preview with per-file opt-out, confirmation and undo. |
 | **History** | Every operation is recorded locally with inputs, outputs, status, duration and errors. Search, filter, open output folders, undo renames/organizations, clear. Persists across restarts. |
 | **Settings** | Dark / light / system theme, optional Windows 11 Mica material, reduced motion, language (English; translation-ready), default output folder, remembered folders, conflict policy, default quality, metadata, parallelism, notifications and history limits. |
@@ -66,12 +66,22 @@ Requirements: Windows 10 or 11, 64-bit. No Node.js or other runtime is needed.
 > The builds are not code-signed, so Windows SmartScreen may show "Windows protected your
 > PC" the first time. Choose **More info → Run anyway** if you trust the source.
 
+## Updates
+
+The installed version shows a short startup screen, checks
+[GitHub Releases](https://github.com/Lulu68lila/FileForge/releases) for a newer version
+and, if there is one, downloads it, verifies its SHA-512 checksum, installs it silently
+and restarts. Settings and history are kept. Offline or failed checks never block
+startup. Turn it off in **Settings → Updates**. The portable exe does not update itself.
+
 ## Privacy
 
 FileForge is local-first by design:
 
-- No network access: the app loads no remote content, blocks all `http(s)`/`ws(s)`
-  requests, disables DNS resolution and non-proxied WebRTC traffic. It works fully offline.
+- Your files never leave the PC. The only network request is the optional update check
+  to GitHub (no data about you or your files is sent). The app window itself loads no
+  remote content, blocks all `http(s)`/`ws(s)` requests, and DNS is disabled for every
+  other host. Everything works offline.
 - No account, no advertising, no telemetry, no crash reporting.
 - Settings and history are JSON files in `%APPDATA%\FileForge` and can be cleared from
   the app. Uninstalling keeps them unless you delete that folder.
@@ -123,6 +133,7 @@ npm run dev                             # start with hot reload
 | `npm run test:e2e` | End-to-end test that drives the real app (needs `npm run build` first). Set `FILEFORGE_EXE` to test a packaged build. |
 | `npm run icons` | Regenerate the icon set from `assets/logo.svg`. |
 | `npm run dist` | Build the Windows installer and portable executable into `release/`. |
+| `.\scripts\package-win.ps1` | Same as `dist`, but works from very long project paths (uses a temporary drive letter). Add `-Publish` with `GH_TOKEN` set to publish a GitHub release that installed copies update to. |
 | `npm run dist:dir` | Build an unpacked app (`release/win-unpacked`) for quick testing. |
 
 ### Building the Windows executables
@@ -168,6 +179,10 @@ build/         icons used by electron-builder;  docs/  architecture notes and sc
 - Password-protected PDFs and ZIP archives cannot be processed.
 - Merging PDFs does not carry over bookmarks or form fields.
 - HEIC, BMP, RAW and SVG images are not supported as input.
+- Word to PDF keeps text, headings, lists, tables and images but simplifies complex
+  layouts (columns, text boxes, headers and footers). Legacy .doc files are not supported.
+- Audio and video conversion uses a bundled FFmpeg build (GPL-3.0), which makes the
+  installer about 80 MB larger.
 - Cancellation stops between files; a single very large file finishes its current step.
 - Only English is translated so far (the i18n structure is in place). Module copy has not
   all been moved into the translation dictionary yet.

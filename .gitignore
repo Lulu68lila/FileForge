@@ -7,3 +7,5 @@ release/
 tests/.tmp/
 coverage/
 src/public/pdfjs/
+release-*/
+unslop-story/
