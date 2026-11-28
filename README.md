@@ -13,6 +13,11 @@
   Free and open source (MIT) · Works offline · No account, no ads, no telemetry
 </p>
 
+<p align="center">
+  <a href="https://lulu68lila.github.io/FileForge/"><strong>Website</strong></a> ·
+  <a href="https://github.com/Lulu68lila/FileForge/releases/latest"><strong>Download</strong></a>
+</p>
+
 ![FileForge home screen](docs/screenshots/home.png)
 
 ## Why FileForge
