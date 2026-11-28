@@ -32,3 +32,31 @@ async function showLatestRelease() {
 }
 
 showLatestRelease().catch(() => {})
+
+// Visitors on a phone, a Mac or Linux can't run the installer: say so next to the button.
+function flagNonWindows() {
+  const ua = navigator.userAgent
+  const onWindowsPc = /Windows NT/.test(ua) && !/Windows Phone/.test(ua)
+  if (onWindowsPc) return
+  for (const note of document.querySelectorAll('.js-platform-note')) note.hidden = false
+}
+
+// After the download starts, show what to do next right under the button that was
+// clicked, including the SmartScreen step most first-time users will meet.
+function explainNextSteps(event) {
+  const section = event.currentTarget.closest('section')
+  const box = section?.querySelector('.js-after-download')
+  if (!box) return
+  const file = event.currentTarget.href.split('/').pop()
+  box.innerHTML = `
+    <h3>Le téléchargement a commencé</h3>
+    <ol>
+      <li>Ouvrez <strong></strong> depuis vos téléchargements.</li>
+      <li>Si Windows affiche « Windows a protégé votre PC », cliquez sur <strong>Informations complémentaires</strong> puis <strong>Exécuter quand même</strong>.</li>
+      <li>Suivez l'installeur : FileForge s'ouvre à la fin et un raccourci est ajouté au bureau.</li>
+    </ol>`
+  box.querySelector('li strong').textContent = decodeURIComponent(file)
+}
+
+flagNonWindows()
+for (const link of document.querySelectorAll('.js-download')) link.addEventListener('click', explainNextSteps)
