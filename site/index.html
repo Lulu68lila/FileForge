@@ -16,6 +16,7 @@
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="styles.css" />
   <script src="main.js" defer></script>
+  <script src="forge.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#contenu">Aller au contenu</a>
@@ -43,11 +44,12 @@
     <!-- Hero -->
     <section class="hero" id="top">
       <div class="wrap">
-        <h1>Tous vos outils de fichiers, dans une seule app qui reste sur votre PC</h1>
+       <div class="hero-grid">
+        <div class="hero-text">
+        <h1>Vos fichiers, forgés sur votre PC</h1>
         <p class="lead">
-          Convertir une image ou une vidéo, fusionner des PDF, renommer 500 photos,
-          retrouver les doublons, ranger un dossier Téléchargements. Hors ligne,
-          sans compte et sans publicité.
+          Convertir, compresser, fusionner des PDF, renommer, retrouver les doublons
+          et ranger. Sept outils dans une app Windows gratuite, hors ligne et sans compte.
         </p>
         <div class="cta-row">
           <a class="btn btn-primary js-download" href="https://github.com/Lulu68lila/FileForge/releases/download/v1.1.0/FileForge-Setup-1.1.0.exe">
@@ -62,6 +64,19 @@
         <p class="meta">Gratuit et open source · <span class="js-version">Version 1.1.0</span> · <span class="js-size">193 Mo</span> · Windows 10 et 11, 64 bits · interface en anglais</p>
         <p class="platform-note js-platform-note" hidden>FileForge s'installe sur un PC Windows. Ouvrez cette page depuis votre ordinateur pour le télécharger.</p>
         <div class="after-download js-after-download" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="hero-visual">
+          <canvas class="forge" width="560" height="520" role="img" aria-label="Une feuille de document imprimée en points, dont les lignes sont des fichiers et leur résultat : rapport.docx devient pdf, IMG_2041.png devient webp"></canvas>
+          <svg class="pins" viewBox="0 0 560 520" aria-hidden="true"></svg>
+          <ul class="tags" aria-label="Exemples de transformations">
+            <li class="t1" data-x="196" data-y="150">rapport.docx <b>→ pdf</b></li>
+            <li class="t2" data-x="404" data-y="138">IMG_2041.png <b>→ webp</b></li>
+            <li class="t3" data-x="206" data-y="372">3 PDF <b>→ 1</b></li>
+            <li class="t4" data-x="380" data-y="410">facture (1).pdf <b>→ Corbeille</b></li>
+          </ul>
+        </div>
+       </div>
 
         <figure class="window hero-shot">
           <div class="titlebar" aria-hidden="true">
@@ -152,28 +167,28 @@
             <h2>Convertir sans chercher un site en ligne</h2>
             <p>Glissez vos fichiers, choisissez le format, c'est fait. Quatre catégories : images, documents, données, audio et vidéo. Les conversions tournent en arrière-plan avec la progression et un bouton pour annuler.</p>
           </div>
-          <figure class="window"><img src="assets/shots/converter.png" width="1320" height="860" loading="lazy" alt="Le convertisseur avec ses catégories Images, Documents, Données et Audio/Vidéo." /></figure>
+          <figure class="window"><div class="titlebar" aria-hidden="true"><img src="assets/logo.svg" alt="" width="16" height="16" /><span>FileForge</span><span class="controls"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 5h10" stroke="currentColor"/></svg><svg width="10" height="10" viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="currentColor"/></svg><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 0l10 10M10 0 0 10" stroke="currentColor"/></svg></span></div><img src="assets/shots/converter.png" width="1320" height="860" loading="lazy" alt="Le convertisseur avec ses catégories Images, Documents, Données et Audio/Vidéo." /></figure>
         </article>
         <article class="feature reverse">
           <div class="feature-text">
             <h2>Réorganiser un PDF en le voyant</h2>
             <p>Chaque page s'affiche en vignette. Déplacez, pivotez, supprimez, puis enregistrez une nouvelle copie. L'original n'est jamais modifié.</p>
           </div>
-          <figure class="window"><img src="assets/shots/pdf-pages.png" width="1320" height="860" loading="lazy" alt="La grille de pages d'un PDF, prête à être réordonnée." /></figure>
+          <figure class="window"><div class="titlebar" aria-hidden="true"><img src="assets/logo.svg" alt="" width="16" height="16" /><span>FileForge</span><span class="controls"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 5h10" stroke="currentColor"/></svg><svg width="10" height="10" viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="currentColor"/></svg><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 0l10 10M10 0 0 10" stroke="currentColor"/></svg></span></div><img src="assets/shots/pdf-pages.png" width="1320" height="860" loading="lazy" alt="La grille de pages d'un PDF, prête à être réordonnée." /></figure>
         </article>
         <article class="feature">
           <div class="feature-text">
             <h2>Récupérer de la place, sans risque</h2>
             <p>Le chercheur de doublons compare le contenu réel des fichiers, pas leur nom. Gardez le plus ancien, le plus récent ou le chemin le plus court en un clic : au moins une copie de chaque fichier est toujours conservée.</p>
           </div>
-          <figure class="window"><img src="assets/shots/duplicates.png" width="1320" height="860" loading="lazy" alt="Les groupes de doublons trouvés, avec les copies à supprimer cochées." /></figure>
+          <figure class="window"><div class="titlebar" aria-hidden="true"><img src="assets/logo.svg" alt="" width="16" height="16" /><span>FileForge</span><span class="controls"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 5h10" stroke="currentColor"/></svg><svg width="10" height="10" viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="currentColor"/></svg><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 0l10 10M10 0 0 10" stroke="currentColor"/></svg></span></div><img src="assets/shots/duplicates.png" width="1320" height="860" loading="lazy" alt="Les groupes de doublons trouvés, avec les copies à supprimer cochées." /></figure>
         </article>
         <article class="feature reverse">
           <div class="feature-text">
             <h2>Renommer 500 fichiers en une fois</h2>
             <p>Empilez des règles et voyez le résultat avant d'appliquer. Les noms invalides pour Windows et les conflits sont signalés. Une erreur ? Annulez depuis l'historique.</p>
           </div>
-          <figure class="window"><img src="assets/shots/renamer.png" width="1320" height="860" loading="lazy" alt="Le renommage en lot avec l'aperçu avant/après de chaque nom." /></figure>
+          <figure class="window"><div class="titlebar" aria-hidden="true"><img src="assets/logo.svg" alt="" width="16" height="16" /><span>FileForge</span><span class="controls"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 5h10" stroke="currentColor"/></svg><svg width="10" height="10" viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="currentColor"/></svg><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 0l10 10M10 0 0 10" stroke="currentColor"/></svg></span></div><img src="assets/shots/renamer.png" width="1320" height="860" loading="lazy" alt="Le renommage en lot avec l'aperçu avant/après de chaque nom." /></figure>
         </article>
       </div>
     </section>
@@ -335,6 +350,7 @@
   </main>
 
   <footer class="footer">
+    <p class="wordmark" aria-hidden="true">FileForge</p>
     <div class="wrap footer-inner">
       <a class="brand" href="#top"><img src="assets/logo.svg" alt="" width="22" height="22" /><span>FileForge</span></a>
       <p>Créé par <a href="https://github.com/Lulu68lila" rel="noopener">Lulu68lila</a> · Assisted by Claude · <a href="#credits">Crédits</a> · Licence MIT · Ni cookies ni traceurs</p>

@@ -43,7 +43,7 @@ a:hover { color: var(--accent-hover); }
 code { font-family: var(--font-mono); font-size: 0.9em; background: var(--raised-2); padding: 2px 6px; border-radius: 4px; }
 
 h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; margin: 0; text-wrap: balance; }
-h1 { font-size: clamp(2.5rem, 5.4vw, 4rem); font-weight: 500; line-height: 1.06; letter-spacing: -0.03em; max-width: 16em; }
+h1 { font-size: clamp(2.75rem, 6vw, 4.75rem); font-weight: 500; line-height: 1.02; letter-spacing: -0.035em; max-width: 9em; }
 h2 { font-size: clamp(1.75rem, 3vw, 2.25rem); font-weight: 500; letter-spacing: -0.02em; }
 h3 { font-size: 1.0625rem; font-weight: 500; }
 p { margin: 0; }
@@ -87,11 +87,32 @@ p { margin: 0; }
 .nav-links a:hover { color: var(--text); background: var(--raised); }
 
 /* Hero */
-.hero { padding: 112px 0 0; overflow: hidden; }
-.lead { max-width: 36rem; margin-top: 24px; color: var(--muted); font-size: 19px; line-height: 1.55; }
+.hero {
+  padding: 96px 0 0; overflow: hidden;
+  /* One neutral, a tone step darker at the top: the forge at night */
+  background: linear-gradient(180deg, #0a0c12 0%, var(--window) 100%);
+}
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 560px); gap: 48px; align-items: center; }
+.hero-visual { position: relative; aspect-ratio: 560 / 520; }
+.forge { display: block; width: 100%; height: 100%; }
+.pins { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: rgb(236 237 239 / 0.45); stroke-width: 1; }
+.pins circle { fill: var(--text); stroke: none; }
+.tags { list-style: none; margin: 0; padding: 0; }
+.tags li {
+  position: absolute; padding: 4px 8px; border-radius: 6px;
+  background: var(--text); color: #0b0d14;
+  font: 12px/16px var(--font-mono); white-space: nowrap;
+  box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.6);
+}
+.tags b { font-weight: 600; color: #0a5bbd; }
+.tags .t1 { left: 0; top: 10%; }
+.tags .t2 { right: 0; top: 4%; }
+.tags .t3 { left: 0; top: 80%; }
+.tags .t4 { right: 0; top: 90%; }
+.lead { max-width: 32rem; margin-top: 24px; color: var(--muted); font-size: 19px; line-height: 1.55; }
 .cta-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 32px; }
 .meta { margin-top: 16px; color: var(--subtle); font-size: 14px; }
-.hero-shot { margin: 80px 0 -1px; border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom: 0; }
+.hero-shot { margin: 64px 0 -1px; border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom: 0; }
 
 /* Shown after a download starts, and to visitors not on Windows */
 .platform-note { max-width: 36rem; margin-top: 16px; color: #e0b252; font-size: 14px; }
@@ -203,13 +224,23 @@ details p { color: var(--muted); padding: 0 0 20px; font-size: 15px; }
 .libs span { font: 13px/20px var(--font-mono); color: var(--subtle); }
 .footer a { color: var(--muted); }
 
+/* A quiet wordmark closes the page */
+.footer .wordmark {
+  margin: 0 0 -0.22em; text-align: center; white-space: nowrap; user-select: none;
+  font: 500 clamp(4rem, 19vw, 15rem)/1 var(--font-display); letter-spacing: -0.05em;
+  color: transparent; -webkit-text-stroke: 1px rgb(236 237 239 / 0.12);
+}
+
 /* Footer */
-.footer { border-top: 1px solid var(--border); padding: 32px 0 40px; }
+.footer { border-top: 1px solid var(--border); padding: 0 0 40px; overflow: hidden; }
+.footer-inner { padding-top: 32px; border-top: 1px solid var(--border); position: relative; background: var(--window); }
 .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .footer p { color: var(--subtle); font-size: 14px; }
 
 /* Medium screens */
 @media (max-width: 1000px) {
+  .hero-grid { grid-template-columns: 1fr; gap: 32px; }
+  .hero-visual { max-width: 520px; width: 100%; justify-self: center; }
   .facts { grid-template-columns: repeat(2, 1fr); }
   .libs { grid-template-columns: repeat(2, 1fr); }
   .tools { column-gap: 40px; }
@@ -223,7 +254,8 @@ details p { color: var(--muted); padding: 0 0 20px; font-size: 15px; }
   .nav-links { padding-bottom: 8px; }
   .nav-links a { display: inline-flex; align-items: center; min-height: 40px; white-space: nowrap; }
   html { scroll-padding-top: 116px; }
-  .hero { padding-top: 56px; }
+  .hero { padding-top: 48px; }
+  .tags li { font-size: 11px; padding: 2px 6px; }
   .lead { font-size: 17px; }
   .hero-shot { margin-top: 48px; }
   .titlebar .controls svg { padding-inline: 12px; }
