@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>FileForge — vos outils de fichiers, sur votre PC</title>
+  <meta name="description" content="FileForge est une application Windows gratuite et open source pour convertir, compresser, renommer, trier et dédoublonner vos fichiers. Tout reste sur votre PC." />
+  <meta property="og:title" content="FileForge" />
+  <meta property="og:description" content="Convertir, compresser, fusionner des PDF, renommer, dédoublonner, ranger. Gratuit, open source, hors ligne." />
+  <meta property="og:image" content="assets/shots/home.png" />
+  <meta name="theme-color" content="#0f1013" />
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top" aria-label="FileForge, haut de page">
+        <img src="assets/logo.svg" alt="" width="28" height="28" />
+        <span>FileForge</span>
+      </a>
+      <nav aria-label="Navigation principale">
+        <ul class="nav-links">
+          <li><a href="#outils">Outils</a></li>
+          <li><a href="#confidentialite">Confidentialité</a></li>
+          <li><a href="#faq">FAQ</a></li>
+          <li><a href="#a-propos">À propos</a></li>
+          <li><a href="https://github.com/Lulu68lila/FileForge" rel="noopener">GitHub</a></li>
+        </ul>
+      </nav>
+      <a class="btn btn-small" href="#telecharger">Télécharger</a>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <!-- Hero -->
+    <section class="hero" id="top">
+      <div class="wrap">
+        <p class="eyebrow">Gratuit · Open source · Windows 10 et 11</p>
+        <h1>Tous vos outils de fichiers.<br />Une seule app. Rien ne quitte votre PC.</h1>
+        <p class="lead">
+          Convertir une image ou une vidéo, fusionner des PDF, renommer 500 photos,
+          retrouver les doublons, ranger un dossier Téléchargements :
+          FileForge fait tout ça hors ligne, sans compte et sans publicité.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary js-download" href="https://github.com/Lulu68lila/FileForge/releases/download/v1.1.0/FileForge-Setup-1.1.0.exe">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            Télécharger pour Windows
+          </a>
+          <a class="btn btn-ghost" href="#outils">Voir les outils</a>
+        </div>
+        <p class="meta"><span class="js-version">Version 1.1.0</span> · <span class="js-size">193 Mo</span> · 64 bits · sans droits administrateur</p>
+
+        <figure class="window hero-shot">
+          <div class="window-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+          <img src="assets/shots/home.png" width="1320" height="860" alt="L'écran d'accueil de FileForge : raccourcis vers les outils, activité récente et fichiers traités." />
+        </figure>
+      </div>
+    </section>
+
+    <!-- Tools -->
+    <section class="section" id="outils">
+      <div class="wrap">
+        <h2>Sept outils que vous cherchiez dans sept logiciels</h2>
+        <p class="section-lead">Chacun montre un aperçu avant d'agir, n'écrase jamais un fichier existant et se retrouve dans l'historique.</p>
+        <ul class="tools">
+          <li class="wide">
+            <h3>Convertisseur</h3>
+            <p>Images (PNG, JPG, WebP, AVIF, TIFF, GIF), documents Word et Markdown vers PDF, CSV ↔ Excel ↔ JSON, audio et vidéo (MP4, MP3, WAV, FLAC…).</p>
+          </li>
+          <li>
+            <h3>Outils PDF</h3>
+            <p>Fusionner, découper, réordonner par glisser-déposer, pivoter, supprimer ou extraire des pages.</p>
+          </li>
+          <li>
+            <h3>Outils image</h3>
+            <p>Compresser, redimensionner, recadrer, pivoter, avec comparaison avant/après et le gain en pourcentage.</p>
+          </li>
+          <li>
+            <h3>Compression</h3>
+            <p>Créer des archives ZIP, voir ce qu'elles contiennent et les extraire en toute sécurité.</p>
+          </li>
+          <li>
+            <h3>Renommage en lot</h3>
+            <p>Préfixe, numérotation, dates, rechercher-remplacer, majuscules. Aperçu ligne par ligne et annulation.</p>
+          </li>
+          <li>
+            <h3>Doublons</h3>
+            <p>Trouve les copies exactes (empreinte SHA-256) et les envoie à la Corbeille, même par dizaines de milliers.</p>
+          </li>
+          <li>
+            <h3>Rangement</h3>
+            <p>Trie un dossier en sous-dossiers par type, extension, date ou vos propres règles. Annulable.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Feature rows -->
+    <section class="section section-alt">
+      <div class="wrap features">
+        <article class="feature">
+          <div class="feature-text">
+            <h2>Convertir sans chercher un site en ligne</h2>
+            <p>Glissez vos fichiers, choisissez le format, c'est fait. Quatre catégories : images, documents, données, audio et vidéo. Les conversions tournent en arrière-plan avec la progression et un bouton pour annuler.</p>
+          </div>
+          <figure class="window"><img src="assets/shots/converter.png" width="1320" height="860" loading="lazy" alt="Le convertisseur avec ses catégories Images, Documents, Données et Audio/Vidéo." /></figure>
+        </article>
+        <article class="feature reverse">
+          <div class="feature-text">
+            <h2>Réorganiser un PDF en le voyant</h2>
+            <p>Chaque page s'affiche en vignette. Déplacez, pivotez, supprimez, puis enregistrez une nouvelle copie. L'original n'est jamais modifié.</p>
+          </div>
+          <figure class="window"><img src="assets/shots/pdf-pages.png" width="1320" height="860" loading="lazy" alt="La grille de pages d'un PDF, prête à être réordonnée." /></figure>
+        </article>
+        <article class="feature">
+          <div class="feature-text">
+            <h2>Récupérer de la place, sans risque</h2>
+            <p>Le chercheur de doublons compare le contenu réel des fichiers, pas leur nom. Gardez le plus ancien, le plus récent ou le chemin le plus court en un clic : au moins une copie de chaque fichier est toujours conservée.</p>
+          </div>
+          <figure class="window"><img src="assets/shots/duplicates.png" width="1320" height="860" loading="lazy" alt="Les groupes de doublons trouvés, avec les copies à supprimer cochées." /></figure>
+        </article>
+        <article class="feature reverse">
+          <div class="feature-text">
+            <h2>Renommer 500 fichiers en une fois</h2>
+            <p>Empilez des règles et voyez le résultat avant d'appliquer. Les noms invalides pour Windows et les conflits sont signalés. Une erreur ? Annulez depuis l'historique.</p>
+          </div>
+          <figure class="window"><img src="assets/shots/renamer.png" width="1320" height="860" loading="lazy" alt="Le renommage en lot avec l'aperçu avant/après de chaque nom." /></figure>
+        </article>
+      </div>
+    </section>
+
+    <!-- Privacy -->
+    <section class="section" id="confidentialite">
+      <div class="wrap">
+        <h2>Vos fichiers restent chez vous</h2>
+        <p class="section-lead">FileForge n'a pas de serveur. Il n'y a rien à envoyer, donc rien n'est envoyé.</p>
+        <div class="facts">
+          <div>
+            <h3>100&nbsp;% hors ligne</h3>
+            <p>Tous les traitements se font sur votre PC. La seule connexion est la vérification facultative des mises à jour sur GitHub, désactivable.</p>
+          </div>
+          <div>
+            <h3>Ni compte, ni pub, ni pistage</h3>
+            <p>Pas d'inscription, pas de télémétrie, pas de rapport de plantage envoyé. Réglages et historique sont de simples fichiers locaux.</p>
+          </div>
+          <div>
+            <h3>Rien n'est écrasé</h3>
+            <p>Les résultats sont enregistrés à côté des originaux. Les suppressions passent par la Corbeille et demandent confirmation.</p>
+          </div>
+          <div>
+            <h3>Mises à jour sous votre contrôle</h3>
+            <p>Une nouvelle version est proposée dans un bandeau. Elle n'est téléchargée et installée que si vous cliquez, après vérification de son empreinte.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download -->
+    <section class="section section-alt" id="telecharger">
+      <div class="wrap download">
+        <div>
+          <h2>Télécharger FileForge</h2>
+          <p class="section-lead">Un installeur, une minute, et c'est prêt. Vos réglages sont conservés lors des mises à jour.</p>
+          <a class="btn btn-primary btn-large js-download" href="https://github.com/Lulu68lila/FileForge/releases/download/v1.1.0/FileForge-Setup-1.1.0.exe">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            Télécharger <span class="js-file">FileForge-Setup-1.1.0.exe</span>
+          </a>
+          <p class="meta"><span class="js-version">Version 1.1.0</span> · <span class="js-date">28 novembre 2026</span> · <a href="https://github.com/Lulu68lila/FileForge/releases" rel="noopener">Toutes les versions</a></p>
+        </div>
+        <dl class="specs">
+          <div><dt>Système</dt><dd>Windows 10 ou 11, 64 bits</dd></div>
+          <div><dt>Installation</dt><dd>Pour votre compte, sans droits administrateur</dd></div>
+          <div><dt>Espace</dt><dd>Environ 650 Mo une fois installé</dd></div>
+          <div><dt>Prix</dt><dd>Gratuit, licence MIT</dd></div>
+        </dl>
+        <aside class="note">
+          <h3>Windows affiche « Windows a protégé votre PC » ?</h3>
+          <p>L'installeur n'est pas encore signé avec un certificat payant, donc SmartScreen ne le connaît pas. Cliquez sur <strong>Informations complémentaires</strong>, puis <strong>Exécuter quand même</strong>. Le code source complet est public et chaque version est construite à partir de celui-ci.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" id="faq">
+      <div class="wrap narrow">
+        <h2>Questions fréquentes</h2>
+        <details>
+          <summary>C'est vraiment gratuit ?</summary>
+          <p>Oui, sans version payante ni fonctions bloquées. FileForge est publié sous licence MIT : vous pouvez l'utiliser, le modifier et le redistribuer.</p>
+        </details>
+        <details>
+          <summary>Mon antivirus signale l'application, c'est normal ?</summary>
+          <p>Les nouveaux logiciels non signés déclenchent parfois des alertes basées sur le comportement. La version 1.1.0 a été modifiée pour éviter ce qui provoquait ces alertes (installation silencieuse, exe auto-extractible). Si une alerte apparaît quand même, vous pouvez la signaler comme faux positif à votre antivirus et consulter le code sur GitHub.</p>
+        </details>
+        <details>
+          <summary>L'application est en quelle langue ?</summary>
+          <p>L'interface est en anglais pour le moment. Elle est prête pour la traduction, le français est prévu.</p>
+        </details>
+        <details>
+          <summary>Est-ce que ça marche sur Mac ou Linux ?</summary>
+          <p>Pas encore : FileForge est pensé et testé pour Windows 10 et 11.</p>
+        </details>
+        <details>
+          <summary>Comment désinstaller ?</summary>
+          <p>Paramètres Windows → Applications → FileForge → Désinstaller. Vos réglages restent dans <code>%APPDATA%\FileForge</code> si vous voulez les retrouver ; supprimez ce dossier pour tout effacer.</p>
+        </details>
+        <details>
+          <summary>J'ai trouvé un bug ou j'ai une idée</summary>
+          <p>Ouvrez une <a href="https://github.com/Lulu68lila/FileForge/issues" rel="noopener">issue sur GitHub</a> en décrivant ce que vous faisiez. Les contributions sont bienvenues.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section class="section section-alt" id="a-propos">
+      <div class="wrap about">
+        <div>
+          <h2>À propos</h2>
+          <p>FileForge est né d'un constat simple : pour des tâches de tous les jours, on jongle entre un site de conversion douteux, un logiciel pour les PDF, un autre pour renommer, un autre pour les doublons. FileForge les réunit dans une application soignée qui respecte vos fichiers.</p>
+          <p>C'est un projet indépendant et open source. Le code et l'historique des versions sont publics sur GitHub.</p>
+          <ul class="links">
+            <li><a href="https://github.com/Lulu68lila/FileForge" rel="noopener">Code source</a></li>
+            <li><a href="https://github.com/Lulu68lila/FileForge/blob/master/CHANGELOG.md" rel="noopener">Nouveautés</a></li>
+            <li><a href="https://github.com/Lulu68lila/FileForge/blob/master/LICENSE" rel="noopener">Licence MIT</a></li>
+            <li><a href="https://github.com/Lulu68lila/FileForge/issues" rel="noopener">Signaler un problème</a></li>
+          </ul>
+        </div>
+        <dl class="specs">
+          <div><dt>Construit avec</dt><dd>Electron, React, TypeScript</dd></div>
+          <div><dt>Traitements</dt><dd>sharp, pdf-lib, PDF.js, FFmpeg</dd></div>
+          <div><dt>Sécurité</dt><dd>Interface isolée, accès limité aux fichiers que vous choisissez</dd></div>
+          <div><dt>Licence</dt><dd>MIT (FFmpeg inclus sous GPL-3.0)</dd></div>
+        </dl>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <a class="brand" href="#top"><img src="assets/logo.svg" alt="" width="22" height="22" /><span>FileForge</span></a>
+      <p>Gratuit et open source · Licence MIT · Ce site n'utilise ni cookies ni traceurs.</p>
+    </div>
+  </footer>
+</body>
+</html>
