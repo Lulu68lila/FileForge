@@ -189,6 +189,7 @@ details p { color: var(--muted); padding: 0 0 20px; font-size: 15px; }
 /* Credits */
 .credits { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 40px; }
 .credit { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+.avatar { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--raised); margin-bottom: 16px; }
 .credit-role { color: var(--subtle); font-size: 13px; }
 .credit h3 { margin-top: 4px; font-size: 1.375rem; }
 .credit h3 a { color: var(--text); text-decoration: none; }

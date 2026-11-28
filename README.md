@@ -197,9 +197,16 @@ Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Credits
 
+<table>
+  <tr>
+    <td align="center"><a href="https://github.com/Lulu68lila"><img src="https://avatars.githubusercontent.com/u/159470947?v=4&s=120" width="72" alt="Lulu68lila" /><br /><b>Lulu68lila</b></a><br />Created and developed</td>
+    <td align="center"><a href="https://github.com/claude"><img src="https://avatars.githubusercontent.com/u/81847?v=4&s=120" width="72" alt="Claude" /><br /><b>Claude</b></a><br />Assisted by</td>
+  </tr>
+</table>
+
 - **Created and developed by [Lulu68lila](https://github.com/Lulu68lila)** — idea, design,
   testing on real files and fixing many bugs in the app.
-- **Assisted by [Claude](https://claude.com)** (Anthropic) — helped write the code, tests,
+- **Assisted by [Claude](https://github.com/claude)** (Anthropic) — helped write the code, tests,
   documentation and website.
 - Built on open source: Electron, React, TypeScript, Vite, Tailwind CSS, sharp (libvips),
   pdf-lib, PDF.js, FFmpeg (GPL-3.0), mammoth, ExcelJS, marked, yazl/yauzl, zod, Lucide,
