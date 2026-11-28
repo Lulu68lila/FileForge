@@ -19,10 +19,17 @@ import {
   describeFsError,
   mapLimit,
   reserveOutput,
+  writeOutput,
   throwIfCancelled,
   type ReservedOutput
 } from '@services/fsUtils'
+import { writeFile } from 'node:fs/promises'
 import { processImage } from '@services/imageService'
+import { documentToHtml, documentToText } from '@services/documentService'
+import { readTable, writeTable } from '@services/dataService'
+import { buildFfmpegArgs, runFfmpeg } from '@services/mediaService'
+import { dataTargetsFor, documentTargetsFor, mediaTargetsFor, outputExtension, targetLabel } from '@shared/conversions'
+import { extensionOf } from '@shared/fileTypes'
 import { createZip, extractZip } from '@services/zipService'
 import { applyRenames, undoPairs } from '@services/renameService'
 import { findDuplicates } from '@services/duplicateService'
@@ -42,6 +49,13 @@ export interface RunnerDeps {
   duplicateCandidates: Set<string>
   /** Undo information for jobs of this session (available even when history is disabled). */
   sessionUndo: Map<string, { title: string; undo: UndoInfo }>
+  /** Chromium HTML-to-PDF printing (injected so the runners stay testable without Electron). */
+  renderPdf: {
+    file: (htmlPath: string) => Promise<Buffer>
+    html: (html: string, baseDir: string) => Promise<Buffer>
+  }
+  /** Absolute path of the bundled FFmpeg executable. */
+  ffmpegPath: () => string
 }
 
 export interface PreparedJob {
@@ -128,6 +142,185 @@ export async function prepareJob(request: JobRequest, deps: RunnerDeps): Promise
             },
             ctx.signal
           )
+        }
+      }
+    }
+
+    case 'convert.documents': {
+      const files = await authorizeFiles(registry, request.files)
+      await authorizeOutputs(registry, request.outputDir, files)
+      const target = request.target
+      return {
+        kind: request.kind,
+        title: `Convert ${plural(files.length, 'document')} to ${targetLabel(target)}`,
+        total: files.length,
+        runner: async (ctx) => {
+          ctx.setOutputDir(request.outputDir ?? dirname(files[0]))
+          for (const file of files) {
+            throwIfCancelled(ctx.signal)
+            ctx.setMessage(basename(file))
+            const ext = extensionOf(basename(file))
+            const inputSize = await fileSize(file)
+            const outDir = request.outputDir ?? dirname(file)
+            const base = splitName(basename(file)).base
+            if (!documentTargetsFor(ext).includes(target)) {
+              ctx.addResult({ input: file, status: 'skipped', inputSize, note: `.${ext} files cannot be converted to ${targetLabel(target)}` })
+              continue
+            }
+            try {
+              if (ext === 'pdf' && (target === 'png' || target === 'jpeg')) {
+                const { pages } = await deps.runPdf({ op: 'pageCount', path: file }, { signal: ctx.signal })
+                const width = Math.max(3, String(pages).length)
+                const reserved: ReservedOutput[] = []
+                try {
+                  for (let n = 1; n <= pages; n++) {
+                    const r = await reserveOutput(outDir, `${base}_page-${String(n).padStart(width, '0')}.${outputExtension(target)}`, 'rename')
+                    if (r) reserved.push(r)
+                  }
+                  const { sizes } = await deps.runPdf(
+                    { op: 'pdfImages', input: file, outputs: reserved.map((r) => r.tempPath), format: target, scale: request.scale },
+                    { signal: ctx.signal, onProgress: (done, total) => ctx.setMessage(`${basename(file)} · page ${done} of ${total}`) }
+                  )
+                  for (const r of reserved) {
+                    await commitOutput(r)
+                    await registry.grantFile(r.path)
+                  }
+                  ctx.addResult({
+                    input: file,
+                    output: reserved[0]?.path,
+                    status: 'success',
+                    inputSize,
+                    outputSize: sizes.reduce((a, b) => a + b, 0),
+                    note: `${pages} page image${pages === 1 ? '' : 's'}`
+                  })
+                } catch (error) {
+                  for (const r of reserved) await abandonOutput(r)
+                  throw error
+                }
+                continue
+              }
+              const name = `${base}.${outputExtension(target)}`
+              const output = await writeOutput(outDir, name, policy, async (tempPath) => {
+                if (ext === 'pdf' && target === 'txt') {
+                  await deps.runPdf({ op: 'pdfText', input: file, output: tempPath }, { signal: ctx.signal })
+                } else if (target === 'txt') {
+                  const text = await documentToText(file, ext)
+                  await writeFile(tempPath, `﻿${text.replace(/\r?\n/g, '\r\n')}\r\n`, 'utf8')
+                } else if (target === 'html') {
+                  await writeFile(tempPath, await documentToHtml(file, ext), 'utf8')
+                } else {
+                  const pdf =
+                    ext === 'html' || ext === 'htm'
+                      ? await deps.renderPdf.file(file)
+                      : await deps.renderPdf.html(await documentToHtml(file, ext), dirname(file))
+                  await writeFile(tempPath, pdf)
+                }
+              })
+              if (!output) {
+                ctx.addResult({ input: file, status: 'skipped', inputSize, note: 'An output with this name already exists' })
+                continue
+              }
+              await registry.grantFile(output)
+              ctx.addResult({ input: file, output, status: 'success', inputSize, outputSize: await fileSize(output) })
+            } catch (error) {
+              if (error instanceof CancelledError || ctx.signal.aborted) throw new CancelledError()
+              ctx.addResult({ input: file, status: 'failed', inputSize, error: error instanceof Error ? error.message : String(error) })
+            }
+          }
+        }
+      }
+    }
+
+    case 'convert.data': {
+      const files = await authorizeFiles(registry, request.files)
+      await authorizeOutputs(registry, request.outputDir, files)
+      const target = request.target
+      return {
+        kind: request.kind,
+        title: `Convert ${plural(files.length, 'file')} to ${targetLabel(target)}`,
+        total: files.length,
+        runner: async (ctx) => {
+          ctx.setOutputDir(request.outputDir ?? dirname(files[0]))
+          for (const file of files) {
+            throwIfCancelled(ctx.signal)
+            ctx.setMessage(basename(file))
+            const ext = extensionOf(basename(file))
+            const inputSize = await fileSize(file)
+            if (!dataTargetsFor(ext).includes(target)) {
+              ctx.addResult({
+                input: file,
+                status: 'skipped',
+                inputSize,
+                note: ext === target ? 'Already in this format' : `.${ext} files cannot be converted to ${targetLabel(target)}`
+              })
+              continue
+            }
+            try {
+              const table = await readTable(file, ext)
+              const output = await writeOutput(request.outputDir ?? dirname(file), `${splitName(basename(file)).base}.${target}`, policy, (tempPath) =>
+                writeTable(table, target, tempPath)
+              )
+              if (!output) {
+                ctx.addResult({ input: file, status: 'skipped', inputSize, note: 'An output with this name already exists' })
+                continue
+              }
+              await registry.grantFile(output)
+              ctx.addResult({ input: file, output, status: 'success', inputSize, outputSize: await fileSize(output), note: `${table.rows.length.toLocaleString()} rows` })
+            } catch (error) {
+              ctx.addResult({ input: file, status: 'failed', inputSize, error: error instanceof Error ? error.message : String(error) })
+            }
+          }
+        }
+      }
+    }
+
+    case 'convert.media': {
+      const files = await authorizeFiles(registry, request.files)
+      await authorizeOutputs(registry, request.outputDir, files)
+      const target = request.target
+      return {
+        kind: request.kind,
+        title: `Convert ${plural(files.length, 'file')} to ${targetLabel(target)}`,
+        total: files.length,
+        runner: async (ctx) => {
+          ctx.setOutputDir(request.outputDir ?? dirname(files[0]))
+          for (let i = 0; i < files.length; i++) {
+            const file = files[i]
+            throwIfCancelled(ctx.signal)
+            ctx.setMessage(basename(file))
+            const ext = extensionOf(basename(file))
+            const inputSize = await fileSize(file)
+            if (!mediaTargetsFor(ext).includes(target)) {
+              ctx.addResult({
+                input: file,
+                status: 'skipped',
+                inputSize,
+                note: ext === target ? 'Already in this format' : `.${ext} files cannot be converted to ${targetLabel(target)}`
+              })
+              continue
+            }
+            try {
+              const output = await writeOutput(
+                request.outputDir ?? dirname(file),
+                `${splitName(basename(file)).base}.${outputExtension(target)}`,
+                policy,
+                (tempPath) =>
+                  runFfmpeg(deps.ffmpegPath(), buildFfmpegArgs(file, tempPath, target, request.quality), {
+                    signal: ctx.signal,
+                    onProgress: (fraction) => ctx.setProgress(fraction === null ? null : (i + fraction) / files.length, basename(file))
+                  })
+              )
+              if (!output) {
+                ctx.addResult({ input: file, status: 'skipped', inputSize, note: 'An output with this name already exists' })
+                continue
+              }
+              await registry.grantFile(output)
+              ctx.addResult({ input: file, output, status: 'success', inputSize, outputSize: await fileSize(output) })
+            } catch (error) {
+              if (error instanceof CancelledError || ctx.signal.aborted) throw new CancelledError()
+              ctx.addResult({ input: file, status: 'failed', inputSize, error: error instanceof Error ? error.message : String(error) })
+            }
+          }
         }
       }
     }
@@ -434,32 +627,40 @@ export async function prepareJob(request: JobRequest, deps: RunnerDeps): Promise
     }
 
     case 'duplicates.trash': {
-      const paths: string[] = []
-      for (const p of request.paths) {
+      // Checked in parallel: large scans can produce tens of thousands of copies.
+      const paths = await mapLimit(request.paths, 16, async (p) => {
         const normalized = await registry.assertModifiable(p)
         if (!deps.duplicateCandidates.has(normalized.toLowerCase())) {
           throw new Error('Only files found by a duplicate scan can be moved to the Recycle Bin from here')
         }
-        paths.push(normalized)
-      }
+        return normalized
+      })
       return {
         kind: request.kind,
         title: `Move ${plural(paths.length, 'duplicate')} to the Recycle Bin`,
         total: paths.length,
         runner: async (ctx) => {
           const trashed: string[] = []
-          for (const path of paths) {
-            throwIfCancelled(ctx.signal)
-            const size = await fileSize(path)
-            try {
-              await deps.trash(path)
-              trashed.push(path)
-              deps.duplicateCandidates.delete(path.toLowerCase())
-              ctx.addResult({ input: path, status: 'success', inputSize: size, note: 'Moved to Recycle Bin' })
-            } catch (error) {
-              ctx.addResult({ input: path, status: 'failed', error: describeFsError(error), inputSize: size })
-            }
-          }
+          // Several Recycle Bin moves at once; each one is independent.
+          await mapLimit(
+            paths,
+            6,
+            async (path) => {
+              const size = await fileSize(path)
+              try {
+                await deps.trash(path)
+                trashed.push(path)
+                deps.duplicateCandidates.delete(path.toLowerCase())
+                ctx.addResult({ input: path, status: 'success', inputSize: size, note: 'Moved to Recycle Bin' })
+              } catch (error) {
+                ctx.addResult({ input: path, status: 'failed', error: describeFsError(error), inputSize: size })
+              }
+            },
+            ctx.signal
+          ).catch((error: unknown) => {
+            if (!(error instanceof CancelledError)) throw error
+          })
+          // Report what was moved even when cancelled part-way.
           return { data: { type: 'trash', trashed } }
         }
       }

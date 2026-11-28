@@ -234,7 +234,9 @@ describe('job pipeline', () => {
       runPdf: ((task: Parameters<typeof runPdfTaskInProcess>[0]) => runPdfTaskInProcess(task)) as unknown as RunnerDeps['runPdf'],
       trash: async () => undefined,
       duplicateCandidates: new Set(),
-      sessionUndo: new Map()
+      sessionUndo: new Map(),
+      renderPdf: { file: async () => Buffer.from('%PDF-1.4 stub'), html: async () => Buffer.from('%PDF-1.4 stub') },
+      ffmpegPath: () => 'ffmpeg-not-used-in-tests'
     }
     const run = async (request: Parameters<typeof prepareJob>[0]) => {
       const prepared = await prepareJob(request, deps)

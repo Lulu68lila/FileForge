@@ -1,5 +1,6 @@
 # electron-builder configuration — Windows installer (NSIS) and portable executable.
-appId: com.fileforge.app
+# Also the Windows AppUserModelID; keep it stable so updates replace the same app.
+appId: com.fileforge.desktop
 productName: FileForge
 copyright: Copyright © 2026 FileForge contributors
 directories:
@@ -14,6 +15,8 @@ files:
 asarUnpack:
   - '**/node_modules/sharp/**'
   - '**/node_modules/@img/**'
+  - '**/node_modules/@napi-rs/**'
+  - '**/node_modules/ffmpeg-static/**'
 # Prebuilt N-API binaries work with Electron as-is; no native rebuild is required.
 npmRebuild: false
 # Window and taskbar icon, set explicitly at runtime.
@@ -31,6 +34,12 @@ electronFuses:
   enableEmbeddedAsarIntegrityValidation: true
   onlyLoadAppFromAsar: true
   grantFileProtocolExtraPrivileges: false
+# Releases (and latest.yml for the updater) are published to GitHub.
+publish:
+  provider: github
+  owner: Lulu68lila
+  repo: FileForge
+  releaseType: release
 win:
   executableName: FileForge
   icon: build/icon.ico

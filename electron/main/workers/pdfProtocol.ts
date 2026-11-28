@@ -8,6 +8,9 @@ export type PdfTask =
   | { op: 'build'; input: string; plan: PagePlanItem[]; output: string }
   | { op: 'split'; input: string; groups: number[][]; outputs: string[] }
   | { op: 'optimize'; input: string; output: string }
+  | { op: 'pageCount'; path: string }
+  | { op: 'pdfText'; input: string; output: string }
+  | { op: 'pdfImages'; input: string; outputs: string[]; format: 'png' | 'jpeg'; scale: number }
   | {
       op: 'imagesToPdf'
       inputs: string[]
@@ -22,6 +25,9 @@ export interface PdfTaskResults {
   split: { sizes: number[] }
   optimize: { size: number }
   imagesToPdf: { size: number; failed: { path: string; error: string }[] }
+  pageCount: { pages: number }
+  pdfText: { size: number }
+  pdfImages: { sizes: number[] }
 }
 
 export type WorkerMessage =

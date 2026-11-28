@@ -14,10 +14,13 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import assert from 'node:assert/strict'
 import { _electron as electron } from 'playwright-core'
+import { execFileSync } from 'node:child_process'
+import { createRequire } from 'node:module'
 import sharp from 'sharp'
 import { PDFDocument, StandardFonts } from 'pdf-lib'
 
 const root = resolve(import.meta.dirname, '..')
+const ffmpegStatic = createRequire(import.meta.url)('ffmpeg-static')
 const exe = process.env.FILEFORGE_EXE
 const shots = process.env.E2E_SCREENSHOTS ? resolve(process.env.E2E_SCREENSHOTS) : null
 // E2E_WORKDIR lets screenshots show a neutral path instead of the user's temp folder.
@@ -71,13 +74,28 @@ const exists = (p) => stat(p).then(() => true, () => false)
 /* Harness                                                             */
 /* ------------------------------------------------------------------ */
 
+/** The main window (the startup splash is a separate, earlier window). */
+async function mainWindow(app) {
+  const deadline = Date.now() + 30000
+  while (Date.now() < deadline) {
+    const win = app.windows().find((w) => /index\.html|#\//.test(w.url()))
+    if (win) return win
+    await new Promise((r) => setTimeout(r, 200))
+  }
+  throw new Error('Main window did not open')
+}
+
 async function launch() {
+  // Tests never contact the update server.
+  await mkdir(userData, { recursive: true })
+  const settingsFile = join(userData, 'settings.json')
+  if (!(await exists(settingsFile))) await writeFile(settingsFile, JSON.stringify({ updates: { checkOnStartup: false } }))
   const app = await electron.launch({
     executablePath: exe ? resolve(exe) : undefined,
     args: exe ? [] : [join(root, 'out/main/index.js')],
     env: { ...process.env, FILEFORGE_USER_DATA: userData, ELECTRON_RENDERER_URL: '' }
   })
-  const page = await app.firstWindow()
+  const page = await mainWindow(app)
   const consoleErrors = []
   page.on('console', (m) => m.type() === 'error' && consoleErrors.push(m.text()))
   page.on('pageerror', (e) => consoleErrors.push(e.message))
@@ -180,6 +198,12 @@ await text(join(orgDir, 'song.mp3'), 'not really audio')
 await text(join(orgDir, 'notes.txt'), 'notes')
 await text(join(orgDir, 'mystery.qqq'), '???')
 
+const mdDoc = await text(join(fx, 'docs', 'guide.md'), '# FileForge guide\n\nConvert **documents** locally.\n\n| Format | Target |\n| --- | --- |\n| md | pdf |\n')
+const csvData = await text(join(fx, 'data', 'sales.csv'), 'region,month,amount\nNorth,2026-10,1250\nSouth,2026-10,980\n')
+await mkdir(join(fx, 'media'), { recursive: true })
+const wavAudio = join(fx, 'media', 'tone.wav')
+execFileSync(ffmpegStatic, ['-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=3', wavAudio])
+
 let { app, page, consoleErrors } = await launch()
 
 await step('onboarding appears on first run and can be completed', async () => {
@@ -259,6 +283,50 @@ await step('converter: images → PDF', async () => {
   await runJob(page, () => page.getByRole('button', { name: /Create PDF from 3 images/ }).click())
   const doc = await PDFDocument.load(await readFile(join(fx, 'img', 'Images.pdf')))
   assert.equal(doc.getPageCount(), 3)
+})
+
+await step('converter: documents (Markdown → PDF, PDF → PNG pages)', async () => {
+  await go(page, '/converter')
+  await page.getByRole('radio', { name: 'Documents' }).click()
+  await nextDialog(app, [mdDoc])
+  await page.getByRole('button', { name: 'Browse files' }).click()
+  await page.getByRole('radio', { name: /PDF Ready to print/ }).click()
+  await snap(page, 'converter-documents')
+  await runJob(page, () => page.getByRole('button', { name: /Convert 1 document to PDF/ }).click())
+  const pdfOut = join(fx, 'docs', 'guide.pdf')
+  const doc = await PDFDocument.load(await readFile(pdfOut))
+  assert.ok(doc.getPageCount() >= 1)
+  // Back in: the produced PDF to page images.
+  await page.getByRole('button', { name: 'Clear all' }).click()
+  await nextDialog(app, [pdf2])
+  await page.getByRole('button', { name: 'Browse files' }).click()
+  await page.getByRole('radio', { name: /PNG PDF pages as images/ }).click()
+  await runJob(page, () => page.getByRole('button', { name: /Convert 1 document to PNG/ }).click())
+  const png = await sharp(join(fx, 'pdf', 'appendix_page-001.png')).metadata()
+  assert.equal(png.format, 'png')
+  assert.ok(await exists(join(fx, 'pdf', 'appendix_page-002.png')))
+})
+
+await step('converter: data (CSV → Excel)', async () => {
+  await page.getByRole('radio', { name: 'Data' }).click()
+  await nextDialog(app, [csvData])
+  await page.getByRole('button', { name: 'Browse files' }).click()
+  await page.getByRole('radio', { name: /Excel Opens in Excel/ }).click()
+  await runJob(page, () => page.getByRole('button', { name: /Convert 1 file to Excel/ }).click())
+  const xlsx = await readFile(join(fx, 'data', 'sales.xlsx'))
+  assert.equal(xlsx.subarray(0, 2).toString('latin1'), 'PK')
+})
+
+await step('converter: audio & video (WAV → MP3 with FFmpeg)', async () => {
+  await page.getByRole('radio', { name: 'Audio & video' }).click()
+  await nextDialog(app, [wavAudio])
+  await page.getByRole('button', { name: 'Browse files' }).click()
+  await page.getByRole('radio', { name: /MP3 Audio, universal/ }).click()
+  await snap(page, 'converter-media')
+  await runJob(page, () => page.getByRole('button', { name: /Convert 1 file to MP3/ }).click(), 'success', 120000)
+  const mp3 = await stat(join(fx, 'media', 'tone.mp3'))
+  assert.ok(mp3.size > 5000)
+  await page.getByRole('radio', { name: 'Images' }).click()
 })
 
 await step('image tools: preview, resize and compress to JPG', async () => {

@@ -51,7 +51,9 @@ function harness() {
     }) as unknown as RunnerDeps['runPdf'],
     trash: async () => undefined,
     duplicateCandidates: new Set(),
-    sessionUndo: new Map()
+    sessionUndo: new Map(),
+      renderPdf: { file: async () => Buffer.from('%PDF-1.4 stub'), html: async () => Buffer.from('%PDF-1.4 stub') },
+      ffmpegPath: () => 'ffmpeg-not-used-in-tests'
   }
   const run = async (request: Parameters<typeof prepareJob>[0]) => {
     const prepared = await prepareJob(request, deps)
@@ -152,6 +154,27 @@ describe('audit finding 2: links inside granted folders cannot redirect access',
     expect(outcome.results[0].status).toBe('failed')
     expect(await readdir(outside)).toEqual([])
     expect((await stat(join(folder, 'report.pdf'))).isFile()).toBe(true)
+  })
+})
+
+describe('duplicate finder at scale', () => {
+  it('accepts very large Recycle Bin batches (well above 20,000 files)', async () => {
+    const { jobRequestSchema } = await import('@shared/schemas')
+    const paths = Array.from({ length: 60_000 }, (_, i) => `C:\\scan\\copy-${i}.jpg`)
+    expect(jobRequestSchema.safeParse({ kind: 'duplicates.trash', paths, confirmed: true }).success).toBe(true)
+  })
+
+  it('moves many duplicates to the Recycle Bin in parallel', async () => {
+    const { registry, run } = harness()
+    const folder = join(dir, 'many')
+    for (let i = 0; i < 40; i++) await writeText(join(folder, `copy-${i}.txt`), 'same content')
+    await registry.grantDir(folder)
+    const scan = await run({ kind: 'duplicates.scan', folders: [folder], minSize: 1, includeHidden: false, extensions: [] })
+    expect(scan.status).toBe('success')
+    const copies = (await readdir(folder)).filter((n) => n !== 'copy-0.txt').map((n) => join(folder, n))
+    const job = await run({ kind: 'duplicates.trash', paths: copies, confirmed: true })
+    expect(job.status).toBe('success')
+    expect(job.results).toHaveLength(39)
   })
 })
 

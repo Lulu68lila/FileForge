@@ -1,13 +1,13 @@
 {
   "name": "fileforge",
   "productName": "FileForge",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "All-in-one, local-first file processing toolkit for Windows.",
   "author": "FileForge contributors",
   "license": "MIT",
   "private": true,
   "main": "out/main/index.js",
-  "homepage": "https://github.com/fileforge/fileforge",
+  "homepage": "https://github.com/Lulu68lila/FileForge",
   "scripts": {
     "dev": "electron-vite dev",
     "build": "electron-vite build",
@@ -20,11 +20,19 @@
     "dist": "npm run build && electron-builder --win --x64",
     "dist:dir": "npm run build && electron-builder --win --x64 --dir",
     "predev": "node scripts/copy-pdfjs-assets.mjs",
-    "prebuild": "node scripts/copy-pdfjs-assets.mjs"
+    "prebuild": "node scripts/copy-pdfjs-assets.mjs",
+    "release": "npm run build && electron-builder --win --x64 --publish always"
   },
   "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "electron-updater": "^6.8.11",
+    "exceljs": "^4.4.0",
     "exif-reader": "^2.0.3",
+    "ffmpeg-static": "^5.3.0",
+    "mammoth": "^1.13.0",
+    "marked": "^18.3.0",
     "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438",
     "sharp": "^0.35.5",
     "yauzl": "^3.4.0",
     "yazl": "^3.3.1",
@@ -43,7 +51,6 @@
     "electron-vite": "^6.0.0",
     "framer-motion": "^14.14.0",
     "lucide-react": "^1.82.0",
-    "pdfjs-dist": "^6.5.438",
     "playwright-core": "^1.65.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -53,5 +60,12 @@
     "vite": "^8.4.0",
     "vitest": "^5.1.2",
     "zustand": "^5.1.0"
+  },
+  "overrides": {
+    "uuid": "^11.1.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Lulu68lila/FileForge.git"
   }
 }

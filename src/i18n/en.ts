@@ -21,7 +21,7 @@ export const en = {
   'nav.section.tools': 'Tools',
   'nav.section.app': 'App',
 
-  'tool.converter.description': 'Convert images between PNG, JPG, WebP, AVIF, TIFF and GIF, or combine them into a PDF',
+  'tool.converter.description': 'Convert images, documents, spreadsheets, audio and video between formats',
   'tool.pdf.description': 'Merge, split, reorder, rotate, extract and optimize PDF documents',
   'tool.images.description': 'Compress, resize, crop, rotate and inspect images with a live before/after preview',
   'tool.compression.description': 'Create ZIP archives from files and folders, inspect and extract archives',

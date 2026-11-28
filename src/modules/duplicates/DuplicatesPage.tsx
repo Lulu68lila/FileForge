@@ -80,12 +80,12 @@ export default function DuplicatesPage() {
     }
   }
 
-  const autoSelect = (keep: 'oldest' | 'newest') => {
+  /** Selects every copy except one keeper per group, across ALL groups (not only those shown). */
+  const autoSelect = (keep: KeepRule) => {
     if (!s.result) return
     const picks: string[] = []
     for (const group of s.result.groups) {
-      const sorted = [...group.files].sort((a, b) => a.modified - b.modified)
-      const keeper = keep === 'oldest' ? sorted[0] : sorted[sorted.length - 1]
+      const keeper = pickKeeper(group, keep)
       for (const f of group.files) if (f !== keeper) picks.push(f.path)
     }
     s.set({ selected: picks })
@@ -93,7 +93,10 @@ export default function DuplicatesPage() {
 
   const toggle = (path: string) => {
     const key = path.toLowerCase()
-    s.set({ selected: selected.has(key) ? s.selected.filter((p) => p.toLowerCase() !== key) : [...s.selected, path] })
+    if (selected.has(key)) {
+      const index = s.selected.findIndex((p) => p.toLowerCase() === key)
+      s.set({ selected: [...s.selected.slice(0, index), ...s.selected.slice(index + 1)] })
+    } else s.set({ selected: [...s.selected, path] })
   }
 
   const fullySelectedGroups = (s.result?.groups ?? []).filter((g) => g.files.every((f) => selected.has(f.path.toLowerCase())))
@@ -200,7 +203,18 @@ export default function DuplicatesPage() {
             successNote={(j) => (j.data?.type === 'duplicates' ? `${j.data.result.groups.length} duplicate group${j.data.result.groups.length === 1 ? '' : 's'} found` : null)}
           />
           {s.result ? (
-            <Results result={s.result} selected={selected} onToggle={toggle} onAutoSelect={autoSelect} onClear={() => s.set({ selected: [] })} />
+            <Results
+              result={s.result}
+              selected={selected}
+              selectedCount={s.selected.length}
+              selectedBytes={selectedBytes}
+              fullGroups={fullySelectedGroups.length}
+              trashing={trashing}
+              onTrash={() => void trash()}
+              onToggle={toggle}
+              onAutoSelect={autoSelect}
+              onClear={() => s.set({ selected: [] })}
+            />
           ) : (
             !scanning && (
               <Card>
@@ -216,40 +230,45 @@ export default function DuplicatesPage() {
         </div>
       </div>
 
-      {s.selected.length > 0 && (
-        <div className="sticky bottom-4 z-20 mt-4 flex items-center gap-4 rounded-xl border border-line-strong bg-raised px-4 py-3 shadow-pop">
-          <span className="text-[13px] text-fg">
-            <span className="font-medium tabular">{s.selected.length}</span> selected · <span className="tabular">{formatBytes(selectedBytes)}</span>
-          </span>
-          {fullySelectedGroups.length > 0 && <span className="text-xs text-warning">Every copy is selected in {fullySelectedGroups.length} group(s)</span>}
-          <div className="ml-auto flex gap-2">
-            <Button variant="ghost" onClick={() => s.set({ selected: [] })}>
-              Deselect
-            </Button>
-            <Button variant="danger" icon={Trash} disabled={trashing} onClick={() => void trash()}>
-              Move to Recycle Bin
-            </Button>
-          </div>
-        </div>
-      )}
     </div>
   )
 }
 
+type KeepRule = 'oldest' | 'newest' | 'shortest'
+
+function pickKeeper(group: DuplicateGroup, keep: KeepRule): DuplicateGroup['files'][number] {
+  const files = [...group.files]
+  if (keep === 'shortest') return files.sort((a, b) => a.path.length - b.path.length || a.modified - b.modified)[0]
+  files.sort((a, b) => a.modified - b.modified)
+  return keep === 'oldest' ? files[0] : files[files.length - 1]
+}
+
+const PAGE = 100
+
 function Results({
   result,
   selected,
+  selectedCount,
+  selectedBytes,
+  fullGroups,
+  trashing,
+  onTrash,
   onToggle,
   onAutoSelect,
   onClear
 }: {
   result: DuplicateScanResult
   selected: Set<string>
+  selectedCount: number
+  selectedBytes: number
+  fullGroups: number
+  trashing: boolean
+  onTrash: () => void
   onToggle: (path: string) => void
-  onAutoSelect: (keep: 'oldest' | 'newest') => void
+  onAutoSelect: (keep: KeepRule) => void
   onClear: () => void
 }) {
-  const [visible, setVisible] = useState(50)
+  const [visible, setVisible] = useState(PAGE)
   const copies = result.groups.reduce((n, g) => n + g.files.length, 0)
   return (
     <>
@@ -273,27 +292,55 @@ function Results({
         </Card>
       ) : (
         <>
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-muted">Quick select:</span>
-            <Button size="sm" onClick={() => onAutoSelect('oldest')}>
-              All but the oldest
-            </Button>
-            <Button size="sm" onClick={() => onAutoSelect('newest')}>
-              All but the newest
-            </Button>
-            <Button size="sm" variant="ghost" onClick={onClear}>
-              Clear selection
-            </Button>
+          {/* Action bar sits above the groups and stays visible while scrolling (not under notifications). */}
+          <div className="sticky top-0 z-20 -mx-1 flex flex-col gap-2 rounded-xl border border-line-strong bg-raised px-4 py-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs text-muted">Select every copy except, in each group:</span>
+              <Button size="sm" onClick={() => onAutoSelect('oldest')}>
+                All but the oldest
+              </Button>
+              <Button size="sm" onClick={() => onAutoSelect('newest')}>
+                All but the newest
+              </Button>
+              <Button size="sm" onClick={() => onAutoSelect('shortest')}>
+                All but the shortest path
+              </Button>
+              {selectedCount > 0 && (
+                <Button size="sm" variant="ghost" onClick={onClear}>
+                  Clear selection
+                </Button>
+              )}
+            </div>
+            <div className="flex items-center gap-4 border-t border-line pt-2">
+              <span className="text-[13px] text-fg" aria-live="polite">
+                {selectedCount > 0 ? (
+                  <>
+                    <span className="font-medium tabular">{selectedCount.toLocaleString()}</span> selected · <span className="tabular">{formatBytes(selectedBytes)}</span>
+                  </>
+                ) : (
+                  <span className="text-muted">Nothing selected</span>
+                )}
+              </span>
+              {fullGroups > 0 && <span className="text-xs text-warning">Every copy is selected in {fullGroups} group(s)</span>}
+              <Button className="ml-auto" variant="danger" icon={Trash} disabled={selectedCount === 0 || trashing} onClick={onTrash}>
+                Move to Recycle Bin
+              </Button>
+            </div>
           </div>
           <div className="flex flex-col gap-3">
             {result.groups.slice(0, visible).map((group) => (
-              <GroupCard key={group.hash} group={group} selected={selected} onToggle={onToggle} />
+              <GroupCard key={group.hash} group={group} selected={selected} onToggle={onToggle} defaultOpen={result.groups.length <= 50} />
             ))}
           </div>
           {result.groups.length > visible && (
-            <Button variant="secondary" onClick={() => setVisible((v) => v + 50)}>
-              Show more groups ({result.groups.length - visible} remaining)
-            </Button>
+            <div className="flex items-center justify-center gap-2">
+              <Button variant="secondary" onClick={() => setVisible((v) => v + PAGE)}>
+                Show {Math.min(PAGE, result.groups.length - visible)} more groups
+              </Button>
+              <Button variant="ghost" onClick={() => setVisible(result.groups.length)}>
+                Show all {result.groups.length.toLocaleString()}
+              </Button>
+            </div>
           )}
         </>
       )}
@@ -301,8 +348,18 @@ function Results({
   )
 }
 
-function GroupCard({ group, selected, onToggle }: { group: DuplicateGroup; selected: Set<string>; onToggle: (path: string) => void }) {
-  const [open, setOpen] = useState(true)
+function GroupCard({
+  group,
+  selected,
+  onToggle,
+  defaultOpen
+}: {
+  group: DuplicateGroup
+  selected: Set<string>
+  onToggle: (path: string) => void
+  defaultOpen: boolean
+}) {
+  const [open, setOpen] = useState(defaultOpen)
   const first = group.files[0]
   const allSelected = group.files.every((f) => selected.has(f.path.toLowerCase()))
   return (

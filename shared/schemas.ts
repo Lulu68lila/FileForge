@@ -6,6 +6,7 @@
  * keys are rejected so a compromised renderer cannot smuggle extra options.
  */
 import { z } from 'zod'
+import { DATA_TARGETS, DOCUMENT_TARGETS, MEDIA_TARGETS } from './conversions'
 
 /* ------------------------------------------------------------------ */
 /* Primitives                                                          */
@@ -14,6 +15,8 @@ import { z } from 'zod'
 /** A raw path string. Semantic checks (absolute, traversal, access) live in pathGuard. */
 export const pathString = z.string().min(1).max(32_000)
 export const pathList = z.array(pathString).min(1).max(20_000)
+/** Bulk operations on scan results can legitimately involve very many files. */
+export const largePathList = z.array(pathString).min(1).max(500_000)
 
 export const imageFormats = ['png', 'jpeg', 'webp', 'avif', 'tiff', 'gif'] as const
 export const imageFormatSchema = z.enum(imageFormats)
@@ -224,6 +227,26 @@ export const jobRequestSchema = z.discriminatedUnion('kind', [
     .strict(),
   z
     .object({
+      kind: z.literal('convert.documents'),
+      files: pathList,
+      target: z.enum(DOCUMENT_TARGETS),
+      /** Rendering scale for PDF pages to images: 1 = 72 dpi. */
+      scale: z.number().min(0.5).max(6),
+      outputDir
+    })
+    .strict(),
+  z.object({ kind: z.literal('convert.data'), files: pathList, target: z.enum(DATA_TARGETS), outputDir }).strict(),
+  z
+    .object({
+      kind: z.literal('convert.media'),
+      files: pathList,
+      target: z.enum(MEDIA_TARGETS),
+      quality: z.enum(['high', 'balanced', 'small']),
+      outputDir
+    })
+    .strict(),
+  z
+    .object({
       kind: z.literal('image.process'),
       files: pathList,
       ops: imageOpsSchema,
@@ -301,7 +324,7 @@ export const jobRequestSchema = z.discriminatedUnion('kind', [
   z
     .object({
       kind: z.literal('duplicates.trash'),
-      paths: pathList,
+      paths: largePathList,
       confirmed: z.literal(true)
     })
     .strict(),
@@ -355,7 +378,8 @@ export const settingsSchema = z
       })
       .strict(),
     favorites: z.array(toolIdSchema).max(toolIds.length),
-    onboardingCompleted: z.boolean()
+    onboardingCompleted: z.boolean(),
+    updates: z.object({ checkOnStartup: z.boolean() }).strict()
   })
   .strict()
 export type Settings = z.infer<typeof settingsSchema>
@@ -374,7 +398,8 @@ export const settingsPatchSchema = z
     processing: settingsSchema.shape.processing.partial(),
     history: settingsSchema.shape.history.partial(),
     favorites: settingsSchema.shape.favorites,
-    onboardingCompleted: z.boolean()
+    onboardingCompleted: z.boolean(),
+    updates: settingsSchema.shape.updates.partial()
   })
   .partial()
   .strict()
@@ -384,7 +409,7 @@ export type SettingsPatch = z.infer<typeof settingsPatchSchema>
 /* Misc request schemas                                                */
 /* ------------------------------------------------------------------ */
 
-export const fileFilterIds = ['images', 'pdf', 'zip', 'any'] as const
+export const fileFilterIds = ['images', 'pdf', 'zip', 'documents', 'data', 'media', 'any'] as const
 export const fileFilterSchema = z.enum(fileFilterIds)
 export type FileFilterId = z.infer<typeof fileFilterSchema>
 

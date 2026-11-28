@@ -13,6 +13,7 @@ import {
   type EmbeddableImage
 } from '@services/pdfService'
 import { toEmbeddable } from '@services/imageService'
+import { extractPdfText, pdfPageCount, renderPdfPages } from '@services/pdfRender'
 import type { PdfTask, WorkerMessage } from './pdfProtocol'
 
 export async function runPdfTaskInProcess(task: PdfTask, send: (message: WorkerMessage) => void = () => undefined): Promise<unknown> {
@@ -46,6 +47,21 @@ export async function runPdfTaskInProcess(task: PdfTask, send: (message: WorkerM
       const bytes = await optimizePdf(await readFile(task.input))
       await writeFile(task.output, bytes)
       return { size: bytes.length }
+    }
+    case 'pageCount':
+      return { pages: await pdfPageCount(task.path) }
+    case 'pdfText': {
+      const text = await extractPdfText(task.input)
+      // UTF-8 with BOM so Notepad and Office detect the encoding.
+      const bytes = Buffer.from(`﻿${text.replace(/\n/g, '\r\n')}\r\n`, 'utf8')
+      await writeFile(task.output, bytes)
+      return { size: bytes.length }
+    }
+    case 'pdfImages': {
+      const sizes = await renderPdfPages(task.input, task.outputs, { format: task.format, scale: task.scale }, (done, total) =>
+        send({ type: 'progress', done, total })
+      )
+      return { sizes }
     }
     case 'imagesToPdf': {
       const images: EmbeddableImage[] = []

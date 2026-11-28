@@ -10,6 +10,7 @@ export function mergeSettings(current: Settings, patch: SettingsPatch): Settings
     notifications: { ...current.notifications, ...patch.notifications },
     processing: { ...current.processing, ...patch.processing },
     history: { ...current.history, ...patch.history },
+    updates: { ...current.updates, ...patch.updates },
     lastFolders: patch.lastFolders ?? current.lastFolders,
     favorites: patch.favorites ? [...new Set(patch.favorites)] : current.favorites
   }
@@ -36,9 +37,11 @@ export class SettingsStore {
       if (parsed.success) {
         this.settings = parsed.data
       } else {
-        // Salvage what we can: apply valid top-level keys over defaults.
-        this.settings = salvage(result.value)
-        await quarantine(this.file)
+        // Salvage what we can: apply valid top-level keys over defaults. A file that is
+        // only missing keys added by a newer version is upgraded in place, not quarantined.
+        const { settings, rejected } = salvage(result.value)
+        this.settings = settings
+        if (rejected) await quarantine(this.file)
         await this.persist()
       }
     } else if (result.status === 'corrupt') {
@@ -83,17 +86,18 @@ export class SettingsStore {
   }
 }
 
-function salvage(raw: unknown): Settings {
+function salvage(raw: unknown): { settings: Settings; rejected: boolean } {
   let settings = structuredClone(DEFAULT_SETTINGS)
-  if (raw && typeof raw === 'object') {
+  let rejected = !raw || typeof raw !== 'object'
+  if (!rejected) {
     for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
       if (key === 'version') continue
       try {
         settings = mergeSettings(settings, { [key]: value } as SettingsPatch)
       } catch {
-        /* ignore invalid key */
+        rejected = true
       }
     }
   }
-  return settings
+  return { settings, rejected }
 }

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Bell, Cpu, FolderOpen, Globe, RotateCcwClock as HistoryIcon, Info, Palette, RotateCcw, Settings as SettingsIcon, Trash } from 'lucide-react'
+import { Bell, Cpu, Download, FolderOpen, Globe, RotateCcwClock as HistoryIcon, Info, Palette, RotateCcw, Settings as SettingsIcon, Trash } from 'lucide-react'
 import { DEFAULT_SETTINGS } from '@shared/defaults'
 import { api, errorMessage } from '@/lib/api'
 import { useT, LANGUAGES } from '@/i18n'
@@ -146,6 +146,15 @@ export default function SettingsPage() {
           </Row>
           <Row label="Open the output folder when a task finishes">
             <Switch checked={settings.processing.openOutputWhenDone} onChange={(openOutputWhenDone) => void save({ processing: { openOutputWhenDone } })} />
+          </Row>
+        </Section>
+
+        <Section icon={Download} title="Updates" description="New versions are published on GitHub. Only this check uses the internet; your files never leave the PC.">
+          <Row label="Check for updates when FileForge starts" description="Downloads and installs new versions automatically; settings and history are kept">
+            <Switch checked={settings.updates.checkOnStartup} onChange={(checkOnStartup) => void save({ updates: { checkOnStartup } })} />
+          </Row>
+          <Row label="Installed version" description={appInfo?.isPackaged ? undefined : 'Development build: updates are only applied to the installed app'}>
+            <span className="font-mono text-[13px] text-muted tabular">{appInfo?.version}</span>
           </Row>
         </Section>
 

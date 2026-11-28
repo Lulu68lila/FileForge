@@ -43,9 +43,9 @@ export interface IpcContext {
 }
 
 const EXTERNAL_LINKS = {
-  github: 'https://github.com/fileforge/fileforge',
+  github: 'https://github.com/Lulu68lila/FileForge',
   license: 'https://opensource.org/license/mit',
-  issues: 'https://github.com/fileforge/fileforge/issues'
+  issues: 'https://github.com/Lulu68lila/FileForge/issues'
 } as const
 
 const MAX_EXPANDED = 20_000

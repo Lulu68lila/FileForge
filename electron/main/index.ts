@@ -28,6 +28,15 @@ import { setSenderValidator } from './ipc/handle'
 import { registerAppProtocol, registerMediaProtocol, registerSchemesAsPrivileged } from './protocols'
 import { runPdfTask } from './workers/pdfClient'
 import { toHistoryEntry } from './historyRecorder'
+import { UPDATE_HOSTS, canSelfUpdate, checkAndInstallUpdate, createSplash, type Splash } from './updater'
+import { printHtmlFile, printHtmlString } from './documents/printToPdf'
+
+/** The bundled FFmpeg executable (unpacked from the asar archive in packaged builds). */
+function ffmpegPath(): string {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const path = require('ffmpeg-static') as string
+  return path.replace(/app\.asar([\\/])/, 'app.asar.unpacked$1')
+}
 import type { RunnerDeps } from './jobs/runners'
 
 const isDev = !app.isPackaged && Boolean(process.env.ELECTRON_RENDERER_URL)
@@ -39,17 +48,21 @@ if (process.env.FILEFORGE_USER_DATA) app.setPath('userData', process.env.FILEFOR
 
 // Development and test runs use the stock electron.exe; giving them their own ID keeps
 // Windows from caching Electron's icon for the installed app's taskbar entry.
-app.setAppUserModelId(app.isPackaged ? 'com.fileforge.app' : 'com.fileforge.app.dev')
+app.setAppUserModelId(app.isPackaged ? 'com.fileforge.desktop' : 'com.fileforge.desktop.dev')
 // FileForge never needs the network. Make DNS resolution fail for everything except the
 // local dev server, so no request type (including ones webRequest cannot see, such as
 // WebRTC/STUN or DNS prefetch) can reach the outside world.
-app.commandLine.appendSwitch('host-resolver-rules', 'MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1')
+app.commandLine.appendSwitch(
+  'host-resolver-rules',
+  ['MAP * ~NOTFOUND', 'EXCLUDE localhost', 'EXCLUDE 127.0.0.1', ...UPDATE_HOSTS.map((h) => `EXCLUDE ${h}`)].join(', ')
+)
 registerSchemesAsPrivileged()
 
 const hasInstanceLock = app.requestSingleInstanceLock()
 if (!hasInstanceLock) app.quit()
 
 let mainWindow: BrowserWindow | null = null
+let startupSplash: Splash | null = null
 const registry = new AccessRegistry()
 const settingsStore = new SettingsStore(app.getPath('userData'))
 const historyStore = new HistoryStore(app.getPath('userData'))
@@ -144,7 +157,11 @@ async function createWindow(): Promise<void> {
     }
   })
 
-  mainWindow.once('ready-to-show', () => mainWindow?.show())
+  mainWindow.once('ready-to-show', () => {
+    mainWindow?.show()
+    startupSplash?.close()
+    startupSplash = null
+  })
   mainWindow.on('closed', () => {
     mainWindow = null
   })
@@ -265,7 +282,9 @@ app.whenReady().then(async () => {
       runPdf: runPdfTask,
       trash: (path) => shell.trashItem(path),
       duplicateCandidates: new Set(),
-      sessionUndo
+      sessionUndo,
+      renderPdf: { file: printHtmlFile, html: printHtmlString },
+      ffmpegPath
     }
   })
 
@@ -278,6 +297,13 @@ app.whenReady().then(async () => {
 
   app.on('before-quit', () => jobs.cancelAll())
 
+  const startup = settingsStore.get()
+  nativeTheme.themeSource = startup.theme
+  startupSplash = createSplash(isDev ? `${rendererOrigin()}/splash.html` : `${PROD_ORIGIN}/splash.html`, resolvedTheme(startup) === 'dark')
+  if (canSelfUpdate() && startup.updates.checkOnStartup) {
+    if ((await checkAndInstallUpdate(startupSplash)) === 'installing') return
+  }
+  startupSplash.set('Starting FileForge')
   await createWindow()
   applyAppearance(settingsStore.get())
 })

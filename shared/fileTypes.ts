@@ -1,4 +1,5 @@
 import type { FileFilterId } from './schemas'
+import { AUDIO_INPUTS, DATA_INPUTS, DOCUMENT_INPUTS, VIDEO_INPUTS } from './conversions'
 
 export const IMAGE_INPUT_EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp', 'tif', 'tiff', 'avif', 'gif'] as const
 export const PDF_EXTENSIONS = ['pdf'] as const
@@ -8,6 +9,9 @@ export const FILE_FILTERS: Record<FileFilterId, { name: string; extensions: stri
   images: [{ name: 'Images', extensions: [...IMAGE_INPUT_EXTENSIONS] }],
   pdf: [{ name: 'PDF documents', extensions: ['pdf'] }],
   zip: [{ name: 'ZIP archives', extensions: ['zip'] }],
+  documents: [{ name: 'Documents', extensions: Object.keys(DOCUMENT_INPUTS) }],
+  data: [{ name: 'Spreadsheets and data', extensions: [...DATA_INPUTS] }],
+  media: [{ name: 'Audio and video', extensions: [...VIDEO_INPUTS, ...AUDIO_INPUTS] }],
   any: [{ name: 'All files', extensions: ['*'] }]
 }
 

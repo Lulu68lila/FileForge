@@ -19,5 +19,6 @@ export const DEFAULT_SETTINGS: Settings = {
   },
   history: { enabled: true, maxEntries: 500 },
   favorites: ['converter', 'pdf', 'images'],
-  onboardingCompleted: false
+  onboardingCompleted: false,
+  updates: { checkOnStartup: true }
 }
