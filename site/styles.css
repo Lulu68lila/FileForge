@@ -186,6 +186,22 @@ details p { color: var(--muted); padding: 0 0 20px; font-size: 15px; }
 .links { list-style: none; padding: 0; margin: 24px 0 0; display: flex; flex-wrap: wrap; gap: 8px 20px; }
 .links a { font-weight: 600; }
 
+/* Credits */
+.credits { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 40px; }
+.credit { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+.credit-role { color: var(--subtle); font-size: 13px; }
+.credit h3 { margin-top: 4px; font-size: 1.375rem; }
+.credit h3 a { color: var(--text); text-decoration: none; }
+.credit h3 a:hover { color: var(--accent-text); }
+.credit p:last-child { color: var(--muted); margin-top: 8px; font-size: 15px; }
+.libs-title { margin-top: 48px; }
+.libs { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 40px; }
+.libs li { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--border); font-size: 15px; }
+.libs a { color: var(--text); text-decoration: none; }
+.libs a:hover { color: var(--accent-text); }
+.libs span { font: 13px/20px var(--font-mono); color: var(--subtle); }
+.footer a { color: var(--muted); }
+
 /* Footer */
 .footer { border-top: 1px solid var(--border); padding: 32px 0 40px; }
 .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
@@ -194,6 +210,7 @@ details p { color: var(--muted); padding: 0 0 20px; font-size: 15px; }
 /* Medium screens */
 @media (max-width: 1000px) {
   .facts { grid-template-columns: repeat(2, 1fr); }
+  .libs { grid-template-columns: repeat(2, 1fr); }
   .tools { column-gap: 40px; }
 }
 
@@ -216,6 +233,6 @@ details p { color: var(--muted); padding: 0 0 20px; font-size: 15px; }
   .specs > div { grid-template-columns: 110px 1fr; }
 }
 @media (max-width: 600px) {
-  .tools, .facts { grid-template-columns: 1fr; }
+  .tools, .facts, .libs, .credits { grid-template-columns: 1fr; }
   .btn-large .js-file { display: none; }
 }

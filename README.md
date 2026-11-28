@@ -195,6 +195,16 @@ build/         icons used by electron-builder;  docs/  architecture notes and sc
 
 Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Credits
+
+- **Created and developed by [Lulu68lila](https://github.com/Lulu68lila)** — idea, design,
+  testing on real files and fixing many bugs in the app.
+- **Assisted by [Claude](https://claude.com)** (Anthropic) — helped write the code, tests,
+  documentation and website.
+- Built on open source: Electron, React, TypeScript, Vite, Tailwind CSS, sharp (libvips),
+  pdf-lib, PDF.js, FFmpeg (GPL-3.0), mammoth, ExcelJS, marked, yazl/yauzl, zod, Lucide,
+  Framer Motion, Zustand and electron-updater. Thanks to all their authors.
+
 ## License
 
 [MIT](LICENSE) © FileForge contributors
