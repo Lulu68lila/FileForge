@@ -152,7 +152,7 @@ p { margin: 0; }
 
 /* Download */
 .download { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 56px; align-items: start; }
-.download .btn { margin-top: 32px; }
+.download .cta-row { margin-top: 32px; }
 .specs { margin: 0; display: grid; gap: 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
 .specs > div { display: grid; grid-template-columns: 140px 1fr; gap: 16px; padding: 16px 20px; border-top: 1px solid var(--border); }
 .specs > div:first-child { border-top: 0; }
