@@ -260,6 +260,16 @@ export interface AppInfo {
   userDataPath: string
 }
 
+export interface UpdateStatus {
+  state: 'idle' | 'checking' | 'up-to-date' | 'available' | 'downloading' | 'installing' | 'error' | 'unsupported'
+  currentVersion: string
+  version?: string
+  notes?: string | null
+  progress?: number
+  error?: string
+  checkedAt?: number
+}
+
 export interface StorageInfo {
   label: string
   path: string
@@ -323,5 +333,11 @@ export interface FileForgeApi {
   shell: {
     reveal(path: string): Promise<void>
     openFolder(path: string): Promise<void>
+  }
+  updates: {
+    status(): Promise<UpdateStatus>
+    check(): Promise<UpdateStatus>
+    install(): Promise<void>
+    onChange(listener: (status: UpdateStatus) => void): () => void
   }
 }

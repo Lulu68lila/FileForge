@@ -30,6 +30,7 @@ import type { HistoryStore } from '../stores/historyStore'
 import type { JobManager } from '../jobs/jobManager'
 import { prepareJob, type RunnerDeps } from '../jobs/runners'
 import { runPdfTask } from '../workers/pdfClient'
+import type { UpdateService } from '../updater'
 
 export interface IpcContext {
   registry: AccessRegistry
@@ -40,6 +41,7 @@ export interface IpcContext {
   previewDir: string
   getWindow: () => BrowserWindow | null
   applyTitleBarTheme: (theme: 'dark' | 'light') => void
+  updates: UpdateService
 }
 
 const EXTERNAL_LINKS = {
@@ -321,6 +323,13 @@ export function registerIpc(ctx: IpcContext): void {
     }
     throw new UserFacingError('The output files no longer exist')
   })
+
+  /* ------------------------------- updates ------------------------------- */
+
+  handle(IPC.updatesStatus, z.tuple([]), () => ctx.updates.get())
+  handle(IPC.updatesCheck, z.tuple([]), () => ctx.updates.check())
+  // Only ever triggered by a click in the UI; downloads, then opens the visible installer.
+  handle(IPC.updatesInstall, z.tuple([]), () => ctx.updates.install())
 
   /* -------------------------------- shell -------------------------------- */
 

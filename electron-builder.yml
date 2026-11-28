@@ -50,10 +50,10 @@ publish:
 win:
   executableName: FileForge
   icon: build/icon.ico
+  # Installer only. The portable build is a self-extracting archive that unpacks and
+  # launches an exe from %TEMP% on every start, a pattern antivirus heuristics flag.
   target:
     - target: nsis
-      arch: [x64]
-    - target: portable
       arch: [x64]
   legalTrademarks: FileForge
 nsis:
@@ -70,5 +70,5 @@ nsis:
   installerHeaderIcon: build/icon.ico
   license: LICENSE
   deleteAppDataOnUninstall: false
-portable:
-  artifactName: FileForge-${version}-Portable.${ext}
+  # Per-user install never needs elevation, so don't ship the elevate.exe helper.
+  packElevateHelper: false

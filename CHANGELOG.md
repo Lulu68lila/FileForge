@@ -11,11 +11,15 @@ All notable changes to this project are documented here. The format follows
 - File Converter categories: **Documents** (DOCX, Markdown, HTML, text → PDF/HTML/text;
   PDF → text or page images), **Data** (CSV, TSV, JSON, Excel) and **Audio & video**
   (MP4, WebM, MKV, GIF, MP3, M4A, WAV, FLAC, OGG via FFmpeg).
-- Startup screen with automatic updates from GitHub Releases (checksum-verified, silent
-  install, settings and history kept). Can be turned off in Settings.
+- Startup screen with an update check against GitHub Releases. Updates are offered in a
+  banner and installed only when you click Install, with the normal installer window
+  (checksum-verified; settings and history kept). Check now / turn off in Settings.
 
 ### Changed
 
+- Antivirus friendliness: no silent self-installation, no portable self-extracting exe and
+  no elevation helper in the installer. These patterns triggered behaviour-based
+  antivirus detections (Bitdefender "ATC") during testing; the files themselves scan clean.
 - Duplicate Finder handles very large selections (up to 500,000 files), moves files to
   the Recycle Bin six at a time, keeps the action bar above the results, adds "keep the
   shortest path" and a "show all groups" option.

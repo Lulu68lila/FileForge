@@ -5,6 +5,8 @@ import { api, errorMessage } from '@/lib/api'
 import { useT, LANGUAGES } from '@/i18n'
 import { useSettings, useAppSettings } from '@/stores/settings'
 import { useHistory } from '@/stores/ui'
+import { useUpdates } from '@/stores/updates'
+import type { UpdateStatus } from '@shared/types'
 import { confirm } from '@/stores/confirm'
 import { toast } from '@/stores/toasts'
 import { Card, PageHeader } from '@/components/ui/Surface'
@@ -41,6 +43,28 @@ function Row({ label, description, children }: { label: ReactNode; description?:
   )
 }
 
+function updateDescription(update: UpdateStatus | null): string {
+  if (!update) return ''
+  switch (update.state) {
+    case 'checking':
+      return 'Checking GitHub for a newer version'
+    case 'up-to-date':
+      return 'FileForge is up to date'
+    case 'available':
+      return `Version ${update.version} is available`
+    case 'downloading':
+      return `Downloading ${update.version} · ${Math.round((update.progress ?? 0) * 100)}%`
+    case 'installing':
+      return 'Opening the installer'
+    case 'error':
+      return update.error ?? 'The check failed'
+    case 'unsupported':
+      return 'Only the installed app can update itself'
+    default:
+      return 'Not checked yet'
+  }
+}
+
 export default function SettingsPage() {
   const t = useT()
   const settings = useAppSettings()
@@ -48,6 +72,9 @@ export default function SettingsPage() {
   const update = useSettings((s) => s.update)
   const reset = useSettings((s) => s.reset)
   const historyCount = useHistory((s) => s.entries.length)
+  const updateStatus = useUpdates((s) => s.status)
+  const checkUpdates = useUpdates((s) => s.check)
+  const installUpdate = useUpdates((s) => s.install)
 
   const save = (patch: Parameters<typeof update>[0]) => update(patch).catch((error) => toast.error('Could not save setting', errorMessage(error)))
 
@@ -150,8 +177,19 @@ export default function SettingsPage() {
         </Section>
 
         <Section icon={Download} title="Updates" description="New versions are published on GitHub. Only this check uses the internet; your files never leave the PC.">
-          <Row label="Check for updates when FileForge starts" description="Downloads and installs new versions automatically; settings and history are kept">
+          <Row label="Check for updates when FileForge starts" description="Only checks. You decide when to install; the installer opens normally and keeps your settings and history">
             <Switch checked={settings.updates.checkOnStartup} onChange={(checkOnStartup) => void save({ updates: { checkOnStartup } })} />
+          </Row>
+          <Row label="Update status" description={updateDescription(updateStatus)}>
+            {updateStatus?.state === 'available' ? (
+              <Button variant="primary" onClick={() => void installUpdate()}>
+                Install {updateStatus.version}
+              </Button>
+            ) : (
+              <Button loading={updateStatus?.state === 'checking'} disabled={!appInfo?.isPackaged || updateStatus?.state === 'downloading'} onClick={() => void checkUpdates()}>
+                Check now
+              </Button>
+            )}
           </Row>
           <Row label="Installed version" description={appInfo?.isPackaged ? undefined : 'Development build: updates are only applied to the installed app'}>
             <span className="font-mono text-[13px] text-muted tabular">{appInfo?.version}</span>

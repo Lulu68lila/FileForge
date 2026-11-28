@@ -24,13 +24,17 @@ export const IPC = {
   historyClear: 'history:clear',
   historyOpenOutput: 'history:openOutput',
   shellReveal: 'shell:reveal',
-  shellOpenFolder: 'shell:openFolder'
+  shellOpenFolder: 'shell:openFolder',
+  updatesStatus: 'updates:status',
+  updatesCheck: 'updates:check',
+  updatesInstall: 'updates:install'
 } as const
 
 export const IPC_EVENTS = {
   jobUpdate: 'event:jobUpdate',
   settingsChanged: 'event:settingsChanged',
-  historyChanged: 'event:historyChanged'
+  historyChanged: 'event:historyChanged',
+  updateStatus: 'event:updateStatus'
 } as const
 
 /** Custom protocol used to show user-granted files (previews, thumbnails) in the renderer. */

@@ -5,6 +5,7 @@ import { App } from './App'
 import { useSettings } from './stores/settings'
 import { useJobs } from './stores/jobs'
 import { useHistory } from './stores/ui'
+import { useUpdates } from './stores/updates'
 
 function hideSplash(): void {
   const splash = document.getElementById('splash')
@@ -15,7 +16,7 @@ function hideSplash(): void {
 
 async function bootstrap(): Promise<void> {
   useJobs.getState().init()
-  await Promise.all([useSettings.getState().init(), useHistory.getState().init()])
+  await Promise.all([useSettings.getState().init(), useHistory.getState().init(), useUpdates.getState().init()])
   createRoot(document.getElementById('root') as HTMLElement).render(
     <StrictMode>
       <App />

@@ -58,8 +58,6 @@ Download one of the builds from the releases page:
 - **`FileForge-Setup-<version>.exe`** — installer. Per-user install (no administrator
   rights needed), lets you choose the folder, adds Start-menu and desktop shortcuts and an
   uninstaller.
-- **`FileForge-<version>-Portable.exe`** — single executable, nothing to install. It unpacks
-  itself on each start, so it launches more slowly than the installed version.
 
 Requirements: Windows 10 or 11, 64-bit. No Node.js or other runtime is needed.
 
@@ -68,11 +66,12 @@ Requirements: Windows 10 or 11, 64-bit. No Node.js or other runtime is needed.
 
 ## Updates
 
-The installed version shows a short startup screen, checks
-[GitHub Releases](https://github.com/Lulu68lila/FileForge/releases) for a newer version
-and, if there is one, downloads it, verifies its SHA-512 checksum, installs it silently
-and restarts. Settings and history are kept. Offline or failed checks never block
-startup. Turn it off in **Settings → Updates**. The portable exe does not update itself.
+The installed version shows a short startup screen and checks
+[GitHub Releases](https://github.com/Lulu68lila/FileForge/releases) for a newer version.
+It never installs anything on its own: when an update exists, a banner offers it, and
+only after you click **Install update** is it downloaded, its SHA-512 checksum verified
+and the normal installer opened. Settings and history are kept. Offline or failed checks
+never block startup. **Settings → Updates** has a *Check now* button and an on/off switch.
 
 ## Privacy
 
@@ -132,7 +131,7 @@ npm run dev                             # start with hot reload
 | `npm test` | Unit and integration tests (Vitest) for services, security, stores and jobs. |
 | `npm run test:e2e` | End-to-end test that drives the real app (needs `npm run build` first). Set `FILEFORGE_EXE` to test a packaged build. |
 | `npm run icons` | Regenerate the icon set from `assets/logo.svg`. |
-| `npm run dist` | Build the Windows installer and portable executable into `release/`. |
+| `npm run dist` | Build the Windows installer into `release/`. |
 | `.\scripts\package-win.ps1` | Same as `dist`, but works from very long project paths (uses a temporary drive letter). Add `-Publish` with `GH_TOKEN` set to publish a GitHub release that installed copies update to. |
 | `npm run dist:dir` | Build an unpacked app (`release/win-unpacked`) for quick testing. |
 
@@ -145,7 +144,6 @@ npm run dist
 Outputs in `release/`:
 
 - `FileForge-Setup-1.0.0.exe` (NSIS installer)
-- `FileForge-1.0.0-Portable.exe`
 - `win-unpacked/FileForge.exe`
 
 > NSIS cannot read paths longer than 260 characters. If the project lives in a very deep

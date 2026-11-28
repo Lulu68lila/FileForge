@@ -4,7 +4,7 @@
  */
 import { contextBridge, ipcRenderer, webUtils, type IpcRendererEvent } from 'electron'
 import { IPC, IPC_EVENTS, MEDIA_SCHEME, encodeMediaPath } from '@shared/ipc'
-import type { FileForgeApi, IpcResult, JobUpdate, Settings } from '@shared/types'
+import type { FileForgeApi, IpcResult, JobUpdate, Settings, UpdateStatus } from '@shared/types'
 
 async function invoke<T>(channel: string, ...args: unknown[]): Promise<T> {
   const result = (await ipcRenderer.invoke(channel, ...args)) as IpcResult<T>
@@ -82,6 +82,12 @@ const api: FileForgeApi = {
   shell: {
     reveal: (path) => invoke(IPC.shellReveal, path),
     openFolder: (path) => invoke(IPC.shellOpenFolder, path)
+  },
+  updates: {
+    status: () => invoke(IPC.updatesStatus),
+    check: () => invoke(IPC.updatesCheck),
+    install: () => invoke(IPC.updatesInstall),
+    onChange: (listener) => subscribe<UpdateStatus>(IPC_EVENTS.updateStatus, listener)
   }
 }
 

@@ -11,6 +11,7 @@ import { Onboarding } from '@/components/layout/Onboarding'
 import { ConfirmHost } from '@/components/ui/Dialog'
 import { Toaster } from '@/components/ui/Toaster'
 import { HomePage } from '@/pages/HomePage'
+import { UpdateBanner } from '@/components/layout/UpdateBanner'
 
 // Tool pages are split into their own chunks; PDF.js in particular is only loaded when needed.
 const ConverterPage = lazy(() => import('@/modules/converter/ConverterPage'))
@@ -37,6 +38,7 @@ function Content() {
   return (
     <main id="main-content" tabIndex={-1} className="relative min-h-0 flex-1 outline-none overflow-hidden rounded-tl-xl border-t border-l border-line bg-surface">
       <div id="content-scroll" className="h-full overflow-y-auto">
+        <UpdateBanner />
         <motion.div
           key={location.pathname}
           initial={{ opacity: 0, y: 6 }}

@@ -28,7 +28,7 @@ import { setSenderValidator } from './ipc/handle'
 import { registerAppProtocol, registerMediaProtocol, registerSchemesAsPrivileged } from './protocols'
 import { runPdfTask } from './workers/pdfClient'
 import { toHistoryEntry } from './historyRecorder'
-import { UPDATE_HOSTS, canSelfUpdate, checkAndInstallUpdate, createSplash, type Splash } from './updater'
+import { UPDATE_HOSTS, UpdateService, canSelfUpdate, createSplash, type Splash } from './updater'
 import { printHtmlFile, printHtmlString } from './documents/printToPdf'
 
 /** The bundled FFmpeg executable (unpacked from the asar archive in packaged builds). */
@@ -68,6 +68,7 @@ const settingsStore = new SettingsStore(app.getPath('userData'))
 const historyStore = new HistoryStore(app.getPath('userData'))
 const previewDir = join(tmpdir(), `fileforge-previews-${process.pid}`)
 const sessionUndo: RunnerDeps['sessionUndo'] = new Map()
+let updates: UpdateService
 
 /**
  * scheme://host of a URL. URL.origin is "null" for custom schemes such as app://,
@@ -253,6 +254,7 @@ app.whenReady().then(async () => {
     }
   }
 
+  updates = new UpdateService()
   hardenSession()
   if (!isDev) registerAppProtocol(join(__dirname, '../renderer'))
   registerMediaProtocol(registry, rendererOrigin, (path) => historyStore.hasOutput(path))
@@ -270,6 +272,7 @@ app.whenReady().then(async () => {
     jobs,
     previewDir,
     getWindow: () => mainWindow,
+    updates,
     applyTitleBarTheme: (theme) => {
       if (mainWindow && process.platform === 'win32') {
         mainWindow.setTitleBarOverlay(titleBarOverlay(theme, useMica(settingsStore.get())))
@@ -293,6 +296,7 @@ app.whenReady().then(async () => {
     sendToRenderer(IPC_EVENTS.settingsChanged, s)
   })
   historyStore.onChange(() => sendToRenderer(IPC_EVENTS.historyChanged))
+  updates.onChange((status) => sendToRenderer(IPC_EVENTS.updateStatus, status))
   nativeTheme.on('updated', () => applyAppearance(settingsStore.get()))
 
   app.on('before-quit', () => jobs.cancelAll())
@@ -301,7 +305,9 @@ app.whenReady().then(async () => {
   nativeTheme.themeSource = startup.theme
   startupSplash = createSplash(isDev ? `${rendererOrigin()}/splash.html` : `${PROD_ORIGIN}/splash.html`, resolvedTheme(startup) === 'dark')
   if (canSelfUpdate() && startup.updates.checkOnStartup) {
-    if ((await checkAndInstallUpdate(startupSplash)) === 'installing') return
+    // Check only. If a version is available the app offers it; nothing installs by itself.
+    startupSplash.set('Checking for updates')
+    await updates.check()
   }
   startupSplash.set('Starting FileForge')
   await createWindow()
